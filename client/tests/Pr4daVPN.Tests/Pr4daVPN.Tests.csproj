@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <UseWPF>true</UseWPF>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Pr4daVPN.Core\Pr4daVPN.Core.csproj" />
+    <ProjectReference Include="..\..\src\Pr4daVPN.App\Pr4daVPN.App.csproj" />
   </ItemGroup>
 
 </Project>

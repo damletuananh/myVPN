@@ -51,6 +51,7 @@ _ReSharper*/
 *.pidb
 *.booproj
 *.svclog
+dist/
 
 # Go Build Artifacts
 *.exe
