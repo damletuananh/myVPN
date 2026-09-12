@@ -18,7 +18,7 @@ public sealed class TabToVisibilityConverter : IValueConverter
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => throw new NotImplementedException();
+        => Binding.DoNothing;
 }
 
 public sealed class BooleanToVisibilityInvertedConverter : IValueConverter
@@ -33,7 +33,17 @@ public sealed class BooleanToVisibilityInvertedConverter : IValueConverter
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => throw new NotImplementedException();
+    {
+        if (value is Visibility v)
+        {
+            return v != Visibility.Visible;
+        }
+        if (value is bool b)
+        {
+            return !b;
+        }
+        return Binding.DoNothing;
+    }
 }
 
 public sealed class RoleToBadgeConverter : IValueConverter
@@ -48,5 +58,5 @@ public sealed class RoleToBadgeConverter : IValueConverter
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => throw new NotImplementedException();
+        => Binding.DoNothing;
 }

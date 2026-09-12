@@ -60,7 +60,7 @@ public sealed class PipeServer : IDisposable
                 using var pipe = NamedPipeServerStreamAcl.Create(
                     IpcConstants.PipeName,
                     PipeDirection.InOut,
-                    1,
+                    NamedPipeServerStream.MaxAllowedServerInstances,
                     PipeTransmissionMode.Byte,
                     PipeOptions.Asynchronous,
                     4096,
@@ -79,7 +79,7 @@ public sealed class PipeServer : IDisposable
                 while (!ct.IsCancellationRequested)
                 {
                     string? line = await reader.ReadLineAsync(ct);
-                    if (line == null) break; // Client disconnected
+                    if (line == null) break; // Client disconnected normally
 
                     try
                     {
@@ -98,10 +98,14 @@ public sealed class PipeServer : IDisposable
                 _currentWriter = null;
             }
             catch (OperationCanceledException) { break; }
+            catch (IOException ex) when (ex.Message.Contains("Pipe is broken", StringComparison.OrdinalIgnoreCase) || ex.HResult == unchecked((int)0x8007006D))
+            {
+                // Normal client disconnect (ERROR_BROKEN_PIPE 109)
+            }
             catch (Exception ex)
             {
                 Console.Error.WriteLine($"[PipeServer] Pipe error: {ex.Message}");
-                await Task.Delay(1000, ct);
+                await Task.Delay(500, ct);
             }
         }
     }
@@ -111,7 +115,16 @@ public sealed class PipeServer : IDisposable
         switch (cmd.Verb.ToLowerInvariant())
         {
             case "connect":
-                _ = Task.Run(() => _engine.ConnectAsync(ct), ct);
+                if (cmd.Config != null)
+                {
+                    _config.ServerEndpoint = cmd.Config.ServerEndpoint;
+                    _config.AccessKey = cmd.Config.AccessKey;
+                    _config.Mode = cmd.Config.Mode;
+                    _config.CustomApps = cmd.Config.CustomApps;
+                    _config.Save();
+                }
+                _ = Task.Run(() => _engine.ConnectAsync());
+                PushStatus(_engine.Snapshot());
                 break;
 
             case "disconnect":

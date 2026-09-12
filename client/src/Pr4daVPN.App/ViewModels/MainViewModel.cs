@@ -228,7 +228,26 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         {
             if (SetProperty(ref _isFullTunnel, value))
             {
-                _config.Mode = value ? TunnelMode.FullTunnel : TunnelMode.CustomApp;
+                OnPropertyChanged(nameof(IsCustomApp));
+                if (value)
+                {
+                    _config.Mode = TunnelMode.FullTunnel;
+                    _config.Save();
+                    _ = _tunnelService.UpdateConfigAsync(_config);
+                }
+            }
+        }
+    }
+
+    public bool IsCustomApp
+    {
+        get => !_isFullTunnel;
+        set
+        {
+            if (value && _isFullTunnel)
+            {
+                IsFullTunnel = false;
+                _config.Mode = TunnelMode.CustomApp;
                 _config.Save();
                 _ = _tunnelService.UpdateConfigAsync(_config);
             }

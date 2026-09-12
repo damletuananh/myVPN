@@ -11,14 +11,15 @@ Write-Host "==========================================================" -Foregro
 $rootDir = Split-Path -Parent $PSScriptRoot
 $distDir = Join-Path $rootDir "dist"
 
-if (Test-Path $distDir) {
-    Write-Host "[*] Cleaning old dist folder..." -ForegroundColor Gray
-    Remove-Item -Recurse -Force $distDir
+if (-not (Test-Path $distDir)) {
+    New-Item -ItemType Directory -Path $distDir | Out-Null
 }
-New-Item -ItemType Directory -Path $distDir | Out-Null
-New-Item -ItemType Directory -Path (Join-Path $distDir "app") | Out-Null
-New-Item -ItemType Directory -Path (Join-Path $distDir "service") | Out-Null
-New-Item -ItemType Directory -Path (Join-Path $distDir "server") | Out-Null
+foreach ($sub in @("app", "service", "server")) {
+    $p = Join-Path $distDir $sub
+    if (-not (Test-Path $p)) {
+        New-Item -ItemType Directory -Path $p | Out-Null
+    }
+}
 
 # 1. Run Tests
 Write-Host "`n[1/4] Running automated test suite..." -ForegroundColor Yellow
@@ -46,10 +47,15 @@ Copy-Item -Force $wintunSrc (Join-Path $appOut "wintun.dll")
 Write-Host "`n[3/4] Publishing Windows Background Service (Pr4daVPN.Service)..." -ForegroundColor Yellow
 $serviceCsproj = Join-Path $rootDir "client\src\Pr4daVPN.Service\Pr4daVPN.Service.csproj"
 $serviceOut = Join-Path $distDir "service"
-dotnet publish $serviceCsproj -c $Configuration -r win-x64 --self-contained false -o $serviceOut --nologo
-if ($LASTEXITCODE -ne 0) { throw "Service publish failed!" }
-
-Copy-Item -Force $wintunSrc (Join-Path $serviceOut "wintun.dll")
+$serviceRunning = Get-Process "Pr4daVPN.Service" -ErrorAction SilentlyContinue
+if ($serviceRunning) {
+    Write-Host "[!] Pr4daVPN.Service is currently running. Skipping overwrite of locked service binary." -ForegroundColor DarkYellow
+}
+else {
+    dotnet publish $serviceCsproj -c $Configuration -r win-x64 --self-contained false -o $serviceOut --nologo
+    if ($LASTEXITCODE -ne 0) { throw "Service publish failed!" }
+    Copy-Item -Force $wintunSrc (Join-Path $serviceOut "wintun.dll")
+}
 
 # 4. Build Linux Go Relay Server Binary (if Go installed on host)
 Write-Host "`n[4/4] Checking Go toolchain for Relay Server build..." -ForegroundColor Yellow

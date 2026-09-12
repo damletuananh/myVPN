@@ -265,7 +265,7 @@
                                              FontSize="12"
                                              Margin="10,6"/>
                                 <RadioButton Content="🎯 Chỉ Ứng Dụng Đã Chọn"
-                                             IsChecked="{Binding IsFullTunnel, Converter={StaticResource InverseBoolToVis}}"
+                                             IsChecked="{Binding IsCustomApp}"
                                              GroupName="TunnelModeGroup"
                                              Foreground="{StaticResource TextSecondaryBrush}"
                                              FontSize="12"

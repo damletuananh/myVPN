@@ -53,15 +53,28 @@ public sealed class WintunAdapter : IDisposable
     public WintunAdapter(string name = "pr4daVPN")
     {
         Name = name;
-        AdapterHandle = WintunNative.WintunCreateAdapter(Name, "pr4daVPN Tunnel", AdapterGuid);
+
+        // 1. Try to open existing adapter first
+        AdapterHandle = WintunNative.WintunOpenAdapter(Name);
         if (AdapterHandle == IntPtr.Zero)
         {
-            AdapterHandle = WintunNative.WintunOpenAdapter(Name);
+            // 2. Try create with default GUID
+            AdapterHandle = WintunNative.WintunCreateAdapter(Name, "pr4daVPN Tunnel", AdapterGuid);
             if (AdapterHandle == IntPtr.Zero)
             {
-                int error = Marshal.GetLastWin32Error();
-                throw new InvalidOperationException($"Failed to create or open Wintun adapter: Win32 error {error}");
+                // 3. Retry with fresh GUID
+                Guid fresh = Guid.NewGuid();
+                AdapterHandle = WintunNative.WintunCreateAdapter(Name, "pr4daVPN Tunnel", fresh);
             }
+        }
+
+        if (AdapterHandle == IntPtr.Zero)
+        {
+            int error = Marshal.GetLastWin32Error();
+            string msg = error == 5
+                ? "Access Denied (Win32 error 5). Vui lòng chạy ứng dụng với quyền Administrator!"
+                : $"Failed to create or open Wintun adapter: Win32 error {error}";
+            throw new InvalidOperationException(msg);
         }
 
         SessionHandle = WintunNative.WintunStartSession(AdapterHandle, RingBufferCapacity);

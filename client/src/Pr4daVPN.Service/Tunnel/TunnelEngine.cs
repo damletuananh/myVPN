@@ -87,10 +87,20 @@ public sealed class TunnelEngine : IDisposable
             if (epParts.Length != 2 || !int.TryParse(epParts[1], out int port))
                 throw new ArgumentException("Invalid server endpoint format, expected host:port");
 
-            var ipAddresses = await Dns.GetHostAddressesAsync(epParts[0], ct);
-            if (ipAddresses.Length == 0) throw new InvalidOperationException("Failed to resolve relay host address");
+            IPAddress remoteIp;
+            if (IPAddress.TryParse(epParts[0], out var directIp))
+            {
+                remoteIp = directIp;
+            }
+            else
+            {
+                using var dnsCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                dnsCts.CancelAfter(TimeSpan.FromSeconds(5));
+                var ipAddresses = await Dns.GetHostAddressesAsync(epParts[0], dnsCts.Token);
+                if (ipAddresses.Length == 0) throw new InvalidOperationException("Failed to resolve relay host address");
+                remoteIp = ipAddresses[0];
+            }
 
-            var remoteIp = ipAddresses[0];
             _remoteEndpoint = new IPEndPoint(remoteIp, port);
 
             _udpSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp)
@@ -114,7 +124,18 @@ public sealed class TunnelEngine : IDisposable
             await _udpSocket.SendToAsync(reqBytes, SocketFlags.None, _remoteEndpoint, ct);
 
             byte[] respBuf = new byte[1024];
-            var recvResult = await _udpSocket.ReceiveFromAsync(respBuf, SocketFlags.None, _remoteEndpoint, ct);
+            using var handshakeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            handshakeCts.CancelAfter(TimeSpan.FromSeconds(5));
+            SocketReceiveFromResult recvResult;
+            try
+            {
+                recvResult = await _udpSocket.ReceiveFromAsync(respBuf, SocketFlags.None, _remoteEndpoint, handshakeCts.Token);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                throw new TimeoutException("Máy chủ Relay không phản hồi sau 5 giây. Vui lòng kiểm tra lại kết nối mạng hoặc trạng thái máy chủ.");
+            }
+
             handshakeSw.Stop();
             _pingMs = (int)handshakeSw.ElapsedMilliseconds;
 
@@ -148,7 +169,7 @@ public sealed class TunnelEngine : IDisposable
             if (_config.Mode == TunnelMode.FullTunnel)
             {
                 SetState(TunnelState.Connecting, "Injecting full tunnel routes (0.0.0.0/0)...");
-                _routeManager.InstallFullTunnel(_assignedIp);
+                _routeManager.InstallFullTunnel(_config.ServerEndpoint, _assignedIp);
             }
             else
             {
@@ -166,6 +187,7 @@ public sealed class TunnelEngine : IDisposable
         }
         catch (Exception ex)
         {
+            Console.Error.WriteLine($"[TunnelEngine] Connection error: {ex}");
             await DisconnectAsync();
             SetState(TunnelState.Faulted, "Connection failed", ex.Message);
         }
@@ -299,11 +321,14 @@ public sealed class TunnelEngine : IDisposable
                 lastRx = curRx;
                 lastTx = curTx;
 
-                // Send heartbeat & measure ping RTT
+                // Send heartbeat to keep NAT mapping alive
                 var sw = Stopwatch.StartNew();
                 await _udpSocket!.SendToAsync(hbBuf, SocketFlags.None, _remoteEndpoint!, ct);
                 sw.Stop();
-                _pingMs = (int)sw.ElapsedMilliseconds;
+                if (sw.ElapsedMilliseconds > 0)
+                {
+                    _pingMs = (int)sw.ElapsedMilliseconds;
+                }
 
                 StateChanged?.Invoke(Snapshot());
             }
