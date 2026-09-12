@@ -1,0 +1,79 @@
+# ====================================================================
+# pr4daVPN .gitignore
+# ====================================================================
+
+# Operating System Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+*.swp
+*~
+
+# Credentials and Sensitive Files (CRITICAL)
+*.key
+*.pem
+*.pub
+id_rsa*
+*.pfx
+*.cer
+*.crt
+keys.json
+config.local.json
+secrets/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# .NET / C# Build Artifacts
+[Bb]in/
+[Oo]bj/
+[Aa]pp[Dd]ata/
+[Pp]ackages/
+_ReSharper*/
+*.rsuser
+*.DotSettings.user
+*.nupkg
+*.snupkg
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.clover
+*.pidb
+*.booproj
+*.svclog
+
+# Go Build Artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+/relay/cmd/pr4da-relay/pr4da-relay
+/relay/cmd/pr4da-relay/pr4da-relay.exe
+/pr4da-relay
+/pr4da-relay.exe
+go.work
+
+# EXCEPTION: Preserve official Wintun native driver
+!client/native/wintun/wintun.dll
+
+# Test and Log Files
+*.log
+*.coverage
+*.coveragexml
+coverage/
+TestResults/
+*.tmp
+*.temp
