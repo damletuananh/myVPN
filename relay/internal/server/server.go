@@ -259,7 +259,8 @@ func (s *Server) sweepLoop() {
 	}
 }
 
-// ActiveSessions returns the number of currently connected clients.
-func (s *Server) ActiveSessions() int {
-	return s.sessions.ActiveCount()
+// Sessions returns the underlying SessionManager.
+func (s *Server) Sessions() *SessionManager {
+	return s.sessions
 }
+

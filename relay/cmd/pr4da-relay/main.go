@@ -8,6 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/pr4d3/pr4daVPN/relay/internal/api"
 	"github.com/pr4d3/pr4daVPN/relay/internal/auth"
 	"github.com/pr4d3/pr4daVPN/relay/internal/server"
 	"github.com/pr4d3/pr4daVPN/relay/internal/tun"
@@ -17,6 +18,7 @@ const version = "1.0.0"
 
 func main() {
 	listenAddr := flag.String("listen", ":51820", "UDP listen address for client tunnel connections")
+	apiAddr := flag.String("api-addr", ":51821", "HTTP listen address for Admin REST API")
 	tunName := flag.String("tun", "pr4da0", "Linux virtual TUN interface name")
 	tunSubnet := flag.String("subnet", "10.77.0.1/24", "Virtual IPv4 subnet assigned to the TUN interface")
 	keysPath := flag.String("keys", "/etc/pr4da/keys.json", "Path to the JSON database storing access keys")
@@ -63,13 +65,25 @@ func main() {
 		log.Fatalf("[-] Failed to start tunnel server: %v", err)
 	}
 
-	// 4. Wait for termination signals (SIGINT, SIGTERM)
+	// 4. Initialize and Start Admin REST API Server
+	var apiSrv *api.Server
+	if *apiAddr != "" {
+		apiSrv = api.NewServer(*apiAddr, km, srv.Sessions(), 51820, tunDev.Name())
+		if err := apiSrv.Start(); err != nil {
+			log.Printf("[-] Failed to start Admin REST API: %v", err)
+		}
+	}
+
+	// 5. Wait for termination signals (SIGINT, SIGTERM)
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
 
 	sig := <-sigChan
 	log.Printf("[!] Received signal %v - initiating graceful shutdown...", sig)
 
+	if apiSrv != nil {
+		_ = apiSrv.Stop()
+	}
 	srv.Stop()
 	log.Printf("[+] pr4da-relay daemon shutdown complete")
 }
