@@ -111,3 +111,20 @@ ip addr show pr4da0
 # Inspect NAT packet counters
 sudo iptables -t nat -L -v -n
 ```
+
+---
+
+## 5. Client 1-Click Production Build Pipeline
+
+The repository provides a single-command PowerShell build script that executes all unit tests and packages production-ready client binaries:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
+```
+
+The build pipeline performs:
+1. **Automated Test Validation:** Runs all 13 xUnit tests across `Pr4daVPN.Core`, `Pr4daVPN.Service`, and `Pr4daVPN.App`.
+2. **WPF Desktop Client Publishing:** Builds and publishes `dist\app\Pr4daVPN.App.exe` (.NET 9 win-x64).
+3. **Wintun Driver Bundling:** Automatically packages the official signed `wintun.dll` into `dist\app\`.
+4. **Background Service Publishing:** Builds and publishes `dist\service\Pr4daVPN.Service.exe`.
+5. **Cross-Platform Server Compilation:** Checks for Go toolchains and cross-compiles `pr4da-relay` to `dist\server\pr4da-relay` (Linux x86_64).

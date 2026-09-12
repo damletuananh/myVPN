@@ -74,6 +74,8 @@ Building a low-level network tunnel from scratch forces you to unlearn high-leve
 - **The old TAP driver is dead; Wintun is black magic:** Old-school VPNs still rely on the legacy OpenVPN TAP adapter, which context-switches like crazy. WireGuard's Wintun driver operates directly inside kernel ring buffers, processing packets with near zero-copy overhead and fractional millisecond latency.
 - **The two-route `/1` trick beats overwriting `0.0.0.0/0`:** If you overwrite the default gateway (`0.0.0.0/0`) and your app crashes, your entire PC loses internet until reboot. By injecting two `/1` routes (`0.0.0.0/1` and `128.0.0.0/1`) with a higher metric, you override all IPv4 traffic without touching the physical gateway. If the tunnel dies, traffic falls back instantly with zero bricked connectivity.
 - **ChaCha20 runs circles around AES on consumer PCs:** While modern server CPUs have hardware AES-NI instructions, on varied client hardware ChaCha20-Poly1305 provides blisteringly fast, constant-time software encryption without timing-attack vulnerabilities.
+- **IPv6 Leaks bypass your VPN through Happy Eyeballs:** If your ISP provides dual-stack IPv6 (common with VNPT, Viettel, FPT), browsers race IPv4 vs IPv6 via RFC 8305. If you only tunnel IPv4, your browser happily leaks your ISP identity over IPv6. Dynamically unbinding `ms_tcpip6` on active physical adapters during Full Tunnel forces 100% of traffic through the encrypted IPv4 tunnel with zero leaks, and automatically restores it upon disconnect.
+- **Windows Console QuickEdit will freeze your daemon if you touch it:** Windows Console Host enters text selection mode when clicked, suspending any thread calling `Console.WriteLine()`. Hooking Win32 `SetConsoleMode` to disable QuickEdit and moving logging to asynchronous background tasks makes the tunnel completely immune to terminal lockups.
 - **Process privilege isolation matters:** Running a full GUI app as Administrator is sloppy and dangerous. Splitting the architecture into a Windows Service (LocalSystem for Wintun/IP Helper) and a standard-user WPF app via Named Pipes eliminates annoying UAC prompts and guarantees UI crashes don't bring down active tunnels.
 - **Geographic distance != Network latency:** A server in Singapore isn't automatically faster. If your local ISP routes your traffic through Hong Kong transit (NTT) before heading to Singapore, you get hit with a 70ms detour. Direct peering and clean BGP routing dictate real-world performance far more than raw physical distance.
 
@@ -85,11 +87,15 @@ Building a low-level network tunnel from scratch forces you to unlearn high-leve
 [ Client: Windows 10 / 11 ]
    │
    ├─► Desktop UI (WPF / .NET 9)
-   │     └─► Status dashboard, throughput meter, mode toggle, and Admin Panel
+   │     ├─► Circular glowing connect button with pulse ring
+   │     ├─► Role-based access (pr4da-master-* unlocks Admin Panel, pr4da-live-* user mode)
+   │     └─► Real-time telemetry (Ping ms, Throughput MB/s, Virtual IP)
    │
    ├─► Background Engine (Pr4daVPN.Service)
    │     ├─► Wintun Ring Buffer Driver (Layer 3 IP interface)
-   │     ├─► Windows IP Helper Route Manager (0.0.0.0/0 or targeted app CIDRs)
+   │     ├─► Dual /1 Route Manager (0.0.0.0/1 & 128.0.0.0/1 via Wintun + host route)
+   │     ├─► Dynamic IPv6 Leak Protection (Unbinds ms_tcpip6 on active adapters)
+   │     ├─► Console QuickEdit Immunity (Win32 SetConsoleMode anti-freeze)
    │     └─► Process Watcher (Automated executable / socket filtering)
    │
    └─► ChaCha20-Poly1305 Encrypted UDP Stream (Port 51820)
@@ -109,10 +115,10 @@ Building a low-level network tunnel from scratch forces you to unlearn high-leve
 
 For in-depth architectural specifications and deployment manuals, check the documentation in [`docs/`](docs/):
 
-- [**Architecture & Protocol Design**](docs/ARCHITECTURE.md) — Binary packet wire format, sequence-based nonces, and Wintun internals.
+- [**Architecture & Protocol Design**](docs/ARCHITECTURE.md) — Binary packet wire format, sequence-based nonces, Wintun internals, and IPv6 leak prevention.
 - [**Admin REST API Reference**](docs/API.md) — Complete endpoint schemas, authentication headers, and JSON contracts.
-- [**Server Deployment Guide**](docs/DEPLOYMENT.md) — Automated script walkthrough, Linux sysctl network tuning, and systemd setup.
-- [**Testing & Verification Suite**](docs/TESTING.md) — Test cases, unit testing commands, and zero-bug acceptance criteria.
+- [**Server Deployment Guide**](docs/DEPLOYMENT.md) — Automated script walkthrough, Linux sysctl network tuning, systemd setup, and client build pipeline.
+- [**Testing & Verification Suite**](docs/TESTING.md) — Test cases, unit testing commands (13/13 passing), and zero-bug acceptance criteria.
 
 ---
 
@@ -122,15 +128,22 @@ For in-depth architectural specifications and deployment manuals, check the docu
 - **Client Workstation:** Windows 10 (1903+) or Windows 11 (x64), .NET 9 Runtime.
 - **Relay Server:** Linux VPS (Ubuntu 22.04 / 24.04), 1 vCPU, 512 MB RAM, 1 Public IPv4.
 
+#### Building from Source (1-Click)
+Run the automated unified build script to run all tests and publish binaries:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
+```
+Outputs are compiled to `dist/app/` (`Pr4daVPN.App.exe` + `wintun.dll`), `dist/service/`, and `dist/server/`.
+
 #### Connecting in 30 Seconds
-1. Run `Pr4daVPN.App.exe`.
+1. Run `dist\app\Pr4daVPN.App.exe`.
 2. Enter your **Access Key**:
-   - Master Key unlocks the full application including the **Admin Management Dashboard**.
-   - User Key connects directly to the standard connection screen.
+   - Master Key (`pr4da-master-...`) unlocks the full application including the **Admin Management Dashboard**.
+   - User Key (`pr4da-live-...`) connects directly in standard user mode.
 3. Select your mode:
-   - Click **Full Tunnel** to unblock your entire PC.
-   - Click **Custom App** and select the specific app's `.exe` file to route only that app.
-4. Click **CONNECT**.
+   - Click **Full Tunnel** (`Toàn Bộ Máy`) to unblock everything with zero IPv6 leaks.
+   - Click **Custom App** (`Chỉ Ứng Dụng Đã Chọn`) and select the specific app's `.exe` file to route only that app.
+4. Click **CONNECT** (`KẾT NỐI BẢO MẬT`).
 
 ---
 

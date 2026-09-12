@@ -54,21 +54,39 @@ Every phase of pr4daVPN must pass its dedicated test gates before code is merged
   - Trigger Full VPN mode. Verify two `/1` routes (`0.0.0.0/1` and `128.0.0.0/1`) are installed into the Windows routing table.
   - Trigger Disconnect. Verify routes are purged with zero leftover route corruption.
 
-### 2.5 Phase 5: Modern WPF UI & Admin Dashboard
-- **Test 5.1 - Role-Based View Switching:**
-  - Log in with Regular User Key -> Assert `[ 👑 Quản Trị ]` tab is hidden.
-  - Log in with Admin Master Key -> Assert `[ 👑 Quản Trị ]` tab is visible and interactive.
-- **Test 5.2 - Interactive Key Management:**
-  - Click `[+ Tạo Key Mới]` in UI -> Verify key appears in the table.
-  - Click `[Copy]` -> Verify clipboard contains the formatted access key.
-  - Click `[Khóa]` -> Verify toggle switches state to "Đã khóa".
+### 2.5 Phase 5: Modern WPF UI & Automated Test Suite
+- **Automated xUnit Test Suite (13/13 Passing):**
+  - Execute: `dotnet test client/Pr4daVPN.sln -c Release --nologo`
+  - Validates `HandshakeRequest_EncodeDecode_RoundTrip`.
+  - Validates `TunnelCipher_EncryptDecrypt_RoundTrip`.
+  - Validates `TunnelCipher_TamperedCiphertext_ThrowsCryptographicException`.
+  - Validates `ClientConfig_Defaults_Valid`.
+  - Validates `RelayKeyModel_RoleEvaluation_AdminVsUser`.
+  - Validates `Converters_RoleToBadge_CorrectBadgeOutput`.
+  - Validates `Converters_TabToVisibility_MatchesTarget`.
+  - Validates `Converters_BooleanToVisibilityInverted_FlipsCorrectly`.
+  - Validates `MasterKey_PrefixValidation` across admin, live, and invalid keys.
+- **Interactive UI Verification:**
+  - Role-based tab visibility: `pr4da-master-*` unlocks `[ 👑 Quản Trị Hệ Thống ]`.
+  - REST client CRUD: Key generation, clipboard copy, toggle revocation, and delete.
 
-### 2.6 Phase 6: Real-World E2E Acceptance
-- **Test 6.1 - Roblox International Bypass Test:**
-  - Enable Full VPN mode.
+### 2.6 Phase 6: Real-World E2E Acceptance & Reliability
+- **Test 6.1 - Roblox & Steam International Bypass Test:**
+  - Enable Full Tunnel mode.
   - Navigate to `roblox.com` or launch Roblox client.
-  - Verify complete bypass of ISP-level DNS/SNI blocking.
+  - Verify complete bypass of ISP-level DNS/SNI blocking without connection drops.
 - **Test 6.2 - Real-Time Kill Switch (Revocation):**
-  - Client A is connected using User Key.
+  - Client A connects using User Key.
   - Admin revokes User Key from the Admin Dashboard.
   - Verify Client A is immediately disconnected within 1 second.
+- **Test 6.3 - IPv6 Leak Prevention Verification:**
+  - Enable Full Tunnel mode.
+  - Run PowerShell: `Get-NetAdapterBinding -ComponentID ms_tcpip6`
+  - Assert physical adapter (e.g. `Wi-Fi`) has `Enabled: False`.
+  - Open browser to [ipleak.net](https://ipleak.net) or [test-ipv6.com](https://test-ipv6.com).
+  - Assert IPv6 is reported as `Not detected` / `None`, while IPv4 shows Relay IP (`138.2.78.202`).
+  - Disconnect tunnel: Assert `ms_tcpip6` is re-enabled (`Enabled: True`) automatically.
+- **Test 6.4 - Windows Console QuickEdit Freeze Immunity:**
+  - Launch `Pr4daVPN.Service.exe` in a console window.
+  - Mouse click and drag inside the terminal.
+  - Assert process does not enter `Select` freeze state and tunnel remains fully active.

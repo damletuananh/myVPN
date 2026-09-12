@@ -97,14 +97,47 @@ Every UDP datagram exchanged over port `51820` adheres to the following memory l
    - Never requires UAC prompts after initial installation.
    - Communicates with the service via strict JSON IPC protocol.
 
-### 4.2 Routing Engine
-- **Full VPN Mode (Unblock):**
-  - Installs two `/1` default routes: `0.0.0.0/1` and `128.0.0.0/1` with metric `5`.
-  - This covers the entire IPv4 space without overwriting the default gateway route (`0.0.0.0/0`), ensuring seamless disconnect recovery.
+### 4.2 Advanced Routing Engine
+- **VPS Host Route (Loop Prevention):**
+  - Before redirecting global traffic, `RouteManager` discovers the physical default gateway and injects a host route `/32` specifically targeting the Relay VPS IP via the physical gateway interface:
+    `route add <relay_ip> mask 255.255.255.255 <physical_gateway> metric 1 IF <physical_if_index>`
+  - This ensures encrypted UDP encapsulation packets never loop back into the Wintun adapter.
+- **Dual `/1` Route Metric Override (0.0.0.0/0 Bypass):**
+  - Rather than overwriting the system default gateway (`0.0.0.0/0`), `RouteManager` injects two `/1` routes:
+    `route add 0.0.0.0 mask 128.0.0.0 <assigned_ip> metric 1 IF <wintun_if_index>`
+    `route add 128.0.0.0 mask 128.0.0.0 <assigned_ip> metric 1 IF <wintun_if_index>`
+  - Because `/1` is more specific than `/0`, Windows routes 100% of IPv4 Internet traffic into Wintun. If the process is terminated abruptly, the physical gateway `/0` remains intact without bricking connectivity.
+- **Wintun DNS Enforcement:**
+  - Enforces `1.1.1.1` (Cloudflare) and `8.8.8.8` (Google) statically onto the Wintun adapter with `validate=no` to eliminate ISP DNS poisoning.
 - **Custom App Selector Mode (Split-Tunnel):**
-  - Uses `GameProcessWatcher` to inspect target executables.
-  - Injects specific CIDRs associated with the target game/application.
-  - Non-matching destination traffic continues routing over the physical adapter.
+  - Uses `GameProcessWatcher` to inspect target executables (`.exe`).
+  - Dynamically injects specific CIDRs associated with the target application (Roblox, Riot Direct, Steam SEA).
+  - Domestic traffic remains on the physical gateway interface untouched.
+
+### 4.3 IPv6 Leak Prevention Architecture
+- **Problem Statement:** In dual-stack environments (common with VNPT, Viettel, FPT), browsers use the Happy Eyeballs algorithm (RFC 8305) to race IPv4 vs IPv6 connections. Because domestic ISPs assign native IPv6 addresses, sites that support IPv6 will route through the ISP's IPv6 gateway, completely leaking user identity and failing anti-censorship bypass.
+- **Implementation Strategy:**
+  - During Full Tunnel activation, `RouteManager` scans all active physical network adapters (`ni.OperationalStatus == OperationalStatus.Up` excluding Loopback and Wintun).
+  - Dynamically unbinds TCP/IPv6 (`ms_tcpip6`) using elevated PowerShell cmdlets:
+    `powershell -NoProfile -ExecutionPolicy Bypass -Command "Disable-NetAdapterBinding -Name '<AdapterName>' -ComponentID ms_tcpip6 -ErrorAction Stop"`
+  - When `ms_tcpip6` is unbound, the physical adapter ceases IPv6 connectivity, forcing the Windows networking stack to fall back 100% to IPv4 through the encrypted Wintun tunnel.
+- **Automatic Restoration Mechanism:**
+  - Upon user disconnect or process termination (`AppDomain.CurrentDomain.ProcessExit`), `RouteManager.ClearRoutes()` automatically calls `Enable-NetAdapterBinding` for all disabled adapters, restoring native IPv6 instantly.
+
+### 4.4 Console Host Resilience & Reliability Engine
+- **Windows Console QuickEdit Immunity:**
+  - By default, Windows Console Host (`conhost.exe`) enters text selection mode (`Select` in title bar) when a user clicks the terminal, suspending all threads that call `Console.WriteLine()`.
+  - `Program.cs` disables QuickEdit mode at startup via Win32 API:
+    `SetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), mode & ~ENABLE_QUICK_EDIT_MODE | ENABLE_EXTENDED_FLAGS)`.
+  - Furthermore, `StateChanged` console logging is dispatched onto background threads (`Task.Run`), ensuring the network tunnel engine is never blocked by console I/O.
+- **Handshake Timeout & Direct IP Fast-Path:**
+  - IP endpoints bypass DNS resolution entirely (`IPAddress.TryParse`), initiating handshakes in <0.1ms.
+  - Handshake UDP reception uses a 5-second linked `CancellationTokenSource`, preventing infinite hangs and surfacing actionable user-facing errors.
+
+### 4.5 Role-Based Access Control (RBAC)
+- Access keys follow the structured prefix pattern:
+  - `pr4da-master-*`: Evaluated as `role: admin`. Dynamically unlocks the hidden **[ 👑 Quản Trị Hệ Thống ]** dashboard tab in `Pr4daVPN.App` and authorizes bearer token requests to the REST API (`:51821`).
+  - `pr4da-live-*`: Evaluated as `role: user`. Standard user mode; hides admin tabs and grants tunnel access exclusively.
 
 ---
 
