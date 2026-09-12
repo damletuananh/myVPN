@@ -1,119 +1,139 @@
-# pr4daVPN 🛡️⚡
+# pr4daVPN
 
-> **Next-Generation Gaming Ping Booster & Anti-Censorship Bypass VPN**  
-> Engineered with Go, .NET 9 (WPF), Wintun driver, and ChaCha20-Poly1305 encryption.
+<p align="center">
+  <a href="https://microsoft.com/windows"><img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg?logo=windows&logoColor=white" alt="Platform - Windows"/></a>
+  <a href="https://ubuntu.com"><img src="https://img.shields.io/badge/Server-Linux%20x86__64-E95420.svg?logo=linux&logoColor=white" alt="Server - Linux"/></a>
+  <a href="https://dotnet.microsoft.com"><img src="https://img.shields.io/badge/.NET-9.0-512BD4.svg?logo=dotnet&logoColor=white" alt="Runtime - .NET 9"/></a>
+  <a href="https://go.dev"><img src="https://img.shields.io/badge/Go-1.22+-00ADD8.svg?logo=go&logoColor=white" alt="Relay - Go"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-7BB661.svg" alt="License - MIT"/></a>
+</p>
 
-[![Platform - Windows](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-blue.svg?logo=windows)](https://microsoft.com/windows)
-[![Server - Linux](https://img.shields.io/badge/Server-Linux%20x86__64-orange.svg?logo=linux)](https://ubuntu.com)
-[![Runtime - .NET 9](https://img.shields.io/badge/.NET-9.0-purple.svg?logo=dotnet)](https://dotnet.microsoft.com)
-[![Relay - Go](https://img.shields.io/badge/Go-1.22+-00ADD8.svg?logo=go)](https://go.dev)
-[![License - MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
----
-
-## 📖 Overview
-
-**pr4daVPN** is a modern, lightweight, dual-mode VPN and network optimization tool designed specifically for gamers and power users in restricted network environments. 
-
-Traditional VPNs force 100% of your computer's internet traffic through an overseas server, causing high latency, bandwidth hogging, and lagging voice chats. **pr4daVPN** solves this by offering two purpose-built modes:
-
-1. **🌐 Full VPN (Anti-Censorship / Unblock Mode):**
-   - Routes 100% of network traffic (`0.0.0.0/0`) through an encrypted overseas relay.
-   - Completely bypasses ISP-level DNS poisoning, IP blacklists, and Deep Packet Inspection (DPI / SNI blocking).
-   - Designed to seamlessly unblock **Roblox International**, **Steam Store & Community**, **Medium**, and censored web services.
-
-2. **🎯 Custom App Selector (Gaming Split-Tunnel Mode):**
-   - Allows users to pick any target executable (`.exe`) or game (e.g. **VALORANT**, **PUBG**, **Apex Legends**).
-   - Only network packets belonging to the selected application are encrypted and routed through the low-latency relay.
-   - Web browsing, YouTube, Discord, and file downloads continue running directly over your domestic ISP at full speed.
-
-3. **👑 In-App Admin Management Dashboard:**
-   - Role-based authentication using **Access Keys**.
-   - Admins who log in with their **Admin Master Key** unlock a dedicated in-app management tab to create keys, copy invite codes for friends, view real-time data usage, and revoke/enable access with 1 click.
-   - Regular users only see the streamlined connection dashboard.
+<p align="center">
+  A lightweight, no-bullshit anti-censorship tunnel built with <b>Go</b>, <b>.NET 9</b>, <b>Wintun</b>, and <b>ChaCha20-Poly1305</b>. Access anywhere, bypass everything.
+</p>
 
 ---
 
-## 🏗️ Architecture
+### A Word From Me: Why Did I Build This Shit?
+
+Look, nobody wakes up and decides to write a virtual network driver and a UDP tunnel from scratch for fun. 
+
+I built this because I was genuinely fed up with how the internet in Vietnam is throttled, censored, and blocked.
+
+If you live here, you know the drill. You try to launch Roblox, browse Steam, read Medium, or access an international service, and you get slapped with *“Connection reset by peer”*. Your local ISP sits in the middle with DPI boxes, sniffing SNI headers, poisoning DNS queries, and dropping your packets at will.
+
+So what are your options? Commercial VPNs. Bloated clients loaded with telemetry, pop-up ads, slow bandwidth throttles, or a \$12/month paywall just to use the connection you already pay for. Worst of all, they hijack your entire operating system. Turn one on, and suddenly your local banking apps lock you out, YouTube buffers to death, and your Discord voice cuts out.
+
+> *“Why the fuck do I have to nuke my entire connection just to access what I want?”*
+
+This isn't a corporate product, and it's definitely not a fake “ping booster.” **pr4daVPN** is a self-hosted, borderless access tunnel. It punches a clean, ChaCha20-encrypted hole through ISP censorship so you and your homies can access anything, anywhere, without restrictions.
+
+No ads. No subscriptions. No bullshit.
+
+---
+
+### Two Dead-Simple Modes
+
+I designed this with zero fluff. You only get two choices, and they do exactly what they say on the tin:
 
 ```
-+-----------------------------------------------------------------------------------------+
-|                                    CLIENT (WINDOWS)                                     |
-|                                                                                         |
-|   +---------------------------------------------------------------------------------+   |
-|   |                       Modern WPF Desktop UI (Pr4daVPN.App)                      |   |
-|   |   - Dark Cyberpunk Theme with real-time Ping/Throughput Graph                   |   |
-|   |   - Mode Switcher: [ Full VPN (Unblock) ] <---> [ Custom App Selector ]         |   |
-|   |   - Role-Based View: Regular Mode vs [ 👑 Admin Management Dashboard ]          |   |
-|   +----------------------------------------+----------------------------------------+   |
-|                                            | Named Pipe IPC (\pipe\pr4daVPN)            |
-|   +----------------------------------------v----------------------------------------+   |
-|   |                   Windows Core Service (Pr4daVPN.Service)                       |   |
-|   |   - Wintun Virtual Adapter Driver (pr4daVPN)                                    |   |
-|   |   - Dynamic IP Helper Route Manager (0.0.0.0/0 or selective CIDRs)             |   |
-|   |   - Process Watcher & ETW Application Filter                                    |   |
-|   |   - ChaCha20-Poly1305 UDP Tunnel Engine                                         |   |
-|   +----------------------------------------+----------------------------------------+   |
-+--------------------------------------------|--------------------------------------------+
-                                             |
-                                             | Encrypted UDP (Port 51820)
-                                             | Stealth Anti-DPI Protocol
-                                             v
-+-----------------------------------------------------------------------------------------+
-|                               RELAY SERVER (LINUX VPS - GO)                             |
-|                                                                                         |
-|   +---------------------------------------------------------------------------------+   |
-|   |                             pr4da-relay Daemon                                  |   |
-|   |   - UDP Tunnel Listener (:51820) & Session State Router                         |   |
-|   |   - Linux Virtual TUN Interface (pr4da0 - 10.77.0.1/24)                         |   |
-|   |   - Automated iptables NAT Masquerading                                         |   |
-|   |   - Admin REST Management API (:51821) with Bearer Token Authorization          |   |
-|   |   - JSON-backed Access Key Database (keys.json)                                 |   |
-|   +---------------------------------------------------------------------------------+   |
-+-----------------------------------------------------------------------------------------+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                              THE TWO MODES                              │
+├────────────────────────────────────┬────────────────────────────────────┤
+│ 1. FULL TUNNEL (UNBLOCK EVERYTHING)│ 2. CUSTOM APP TUNNEL (SELECTIVE)   │
+├────────────────────────────────────┼────────────────────────────────────┤
+│ Want your entire machine uncensored│ Don't want your whole PC affected? │
+│ • Flips a switch, routes 0.0.0.0/0 │ • Pick the exact .exe you want     │
+│ • Completely bypasses ISP DPI,     │   (Roblox, Steam, specific browser)│
+│   SNI filtering, and DNS poisoning.│ • Only that app's traffic goes     │
+│ • Access any blocked website, game,│   through the encrypted tunnel.    │
+│   or international service freely. │ • Everything else stays on your    │
+│                                    │   normal domestic connection.      │
+└────────────────────────────────────┴────────────────────────────────────┘
 ```
 
 ---
 
-## 🚀 Key Features
+### Key Sharing: Built For You and Your Homies
 
-- **⚡ Zero Overhead:** Powered by Go for the server and C# .NET 9 with AOT-friendly structures for the client.
-- **🛡️ Military-Grade Confidentiality:** ChaCha20-Poly1305 authenticated encryption guarantees no eavesdropping or packet tampering.
-- **🔌 Official Wintun Integration:** Employs WireGuard's high-speed Wintun ring-buffer driver for ultra-low latency and maximum throughput.
-- **👥 Seamless Key Sharing:** No complicated username/passwords. Share a single string `pr4da-live-xxxx` with a friend to grant access.
-- **🛑 Real-Time Revocation:** Revoke access instantly from your Admin UI with 1 click; the target device is immediately disconnected.
+I didn't want to spend 20 minutes in an SSH terminal every time a friend asked me: *"Bro, can you unblock this for me?"*
 
----
-
-## 📚 Technical Documentation
-
-Explore the comprehensive technical guides in [`docs/`](docs/):
-
-- 🏛️ [**Architecture & Protocol Design**](docs/ARCHITECTURE.md) - Deep-dive into packet layouts, crypto handshake, and routing mechanics.
-- 📡 [**Admin REST API Specification**](docs/API.md) - Detailed HTTP endpoints, schema contracts, and authentication gates.
-- 🐧 [**Server Deployment Guide**](docs/DEPLOYMENT.md) - Step-by-step VPS setup, systemd configuration, firewall rules, and kernel tuning.
-- 🧪 [**Testing & Quality Assurance Guide**](docs/TESTING.md) - Comprehensive verification suites, unit tests, and integration test cases.
+So I built a full management system right inside the Windows client:
+- **My Master Key:** When I paste my Admin Key into the app, it unlocks a private **Admin Dashboard** tab.
+- **1-Click Keys for Friends:** I click `Create Key`, type in my friend's name, hit enter, and click `Copy`. I send them the key over Discord or Messenger, they paste it into their app, and boom—they have unrestricted internet.
+- **Instant Control:** If someone starts abusing bandwidth or being annoying, I hit `Revoke` on the dashboard, and their tunnel is cut off in under a second.
+- **Zero Confusion for Them:** When they open the app, they don't see any server jargon or complex configs. They just get a big button: **CONNECT**.
 
 ---
 
-## 🛠️ Quick Start
+### What I Learned Along the Way
 
-### 1. Requirements
-- **Client:** Windows 10 (1903+) or Windows 11 (x64), .NET 9 Runtime.
-- **Relay Server:** Linux VPS (Ubuntu 22.04 / 24.04 recommended), 1 vCPU, 512MB RAM, public IPv4.
+Building a low-level network tunnel from scratch forces you to unlearn high-level web assumptions and stare directly into the raw plumbing of the internet:
 
-### 2. Running the Client
-1. Launch `Pr4daVPN.App.exe`.
+- **DPI censorship isn't magic, it's just lazy packet sniffing:** ISPs don't decrypt your traffic. They just inspect the plaintext `ClientHello` during the TLS handshake to read the SNI (Server Name Indication). If they see `roblox.com` or `steampowered.com`, they forge a `TCP RST` packet. Encapsulating raw IP packets inside a ChaCha20-Poly1305 UDP tunnel completely blinds them.
+- **The old TAP driver is dead; Wintun is black magic:** Old-school VPNs still rely on the legacy OpenVPN TAP adapter, which context-switches like crazy. WireGuard's Wintun driver operates directly inside kernel ring buffers, processing packets with near zero-copy overhead and fractional millisecond latency.
+- **The two-route `/1` trick beats overwriting `0.0.0.0/0`:** If you overwrite the default gateway (`0.0.0.0/0`) and your app crashes, your entire PC loses internet until reboot. By injecting two `/1` routes (`0.0.0.0/1` and `128.0.0.0/1`) with a higher metric, you override all IPv4 traffic without touching the physical gateway. If the tunnel dies, traffic falls back instantly with zero bricked connectivity.
+- **ChaCha20 runs circles around AES on consumer PCs:** While modern server CPUs have hardware AES-NI instructions, on varied client hardware ChaCha20-Poly1305 provides blisteringly fast, constant-time software encryption without timing-attack vulnerabilities.
+- **Process privilege isolation matters:** Running a full GUI app as Administrator is sloppy and dangerous. Splitting the architecture into a Windows Service (LocalSystem for Wintun/IP Helper) and a standard-user WPF app via Named Pipes eliminates annoying UAC prompts and guarantees UI crashes don't bring down active tunnels.
+- **Geographic distance != Network latency:** A server in Singapore isn't automatically faster. If your local ISP routes your traffic through Hong Kong transit (NTT) before heading to Singapore, you get hit with a 70ms detour. Direct peering and clean BGP routing dictate real-world performance far more than raw physical distance.
+
+---
+
+### Technical Blueprint
+
+```
+[ Client: Windows 10 / 11 ]
+   │
+   ├─► Desktop UI (WPF / .NET 9)
+   │     └─► Status dashboard, throughput meter, mode toggle, and Admin Panel
+   │
+   ├─► Background Engine (Pr4daVPN.Service)
+   │     ├─► Wintun Ring Buffer Driver (Layer 3 IP interface)
+   │     ├─► Windows IP Helper Route Manager (0.0.0.0/0 or targeted app CIDRs)
+   │     └─► Process Watcher (Automated executable / socket filtering)
+   │
+   └─► ChaCha20-Poly1305 Encrypted UDP Stream (Port 51820)
+         │
+         ▼ (Stealth Anti-DPI Transport)
+         │
+[ Server: Linux VPS (Go Relay Daemon) ]
+   ├─► UDP Packet Multiplexer & Session State Machine
+   ├─► Linux Virtual TUN Interface (pr4da0: 10.77.0.1/24)
+   ├─► Automated Kernel IP Forwarding & iptables NAT Masquerade
+   └─► Admin REST API (Port 51821) with Bearer Token Protection
+```
+
+---
+
+### Detailed Technical Guides
+
+For in-depth architectural specifications and deployment manuals, check the documentation in [`docs/`](docs/):
+
+- [**Architecture & Protocol Design**](docs/ARCHITECTURE.md) — Binary packet wire format, sequence-based nonces, and Wintun internals.
+- [**Admin REST API Reference**](docs/API.md) — Complete endpoint schemas, authentication headers, and JSON contracts.
+- [**Server Deployment Guide**](docs/DEPLOYMENT.md) — Automated script walkthrough, Linux sysctl network tuning, and systemd setup.
+- [**Testing & Verification Suite**](docs/TESTING.md) — Test cases, unit testing commands, and zero-bug acceptance criteria.
+
+---
+
+### Quick Start
+
+#### Requirements
+- **Client Workstation:** Windows 10 (1903+) or Windows 11 (x64), .NET 9 Runtime.
+- **Relay Server:** Linux VPS (Ubuntu 22.04 / 24.04), 1 vCPU, 512 MB RAM, 1 Public IPv4.
+
+#### Connecting in 30 Seconds
+1. Run `Pr4daVPN.App.exe`.
 2. Enter your **Access Key**:
-   - If you enter the **Admin Master Key**, the **[ 👑 Quản Trị ]** tab will unlock automatically.
-   - If you enter a **Regular User Key**, you will be directed straight to the connection screen.
-3. Choose your mode:
-   - Click **Full VPN** to unblock international Roblox or blocked websites.
-   - Or click **Custom App** and browse for your game's `.exe` file.
-4. Press **CONNECT**.
+   - Master Key unlocks the full application including the **Admin Management Dashboard**.
+   - User Key connects directly to the standard connection screen.
+3. Select your mode:
+   - Click **Full Tunnel** to unblock your entire PC.
+   - Click **Custom App** and select the specific app's `.exe` file to route only that app.
+4. Click **CONNECT**.
 
 ---
 
-## 📄 License
+### License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the [MIT License](LICENSE).
