@@ -390,5 +390,15 @@ public class ViewModelTests
         Assert.True(item.IsSelected);
         Assert.True(item.IsApplied);
     }
+
+    [Fact]
+    public void ClientConfig_CloseToTray_DefaultsToTrue()
+    {
+        var config = new Pr4daVPN.Core.Models.ClientConfig();
+        Assert.True(config.CloseToTray);
+
+        config.CloseToTray = false;
+        Assert.False(config.CloseToTray);
+    }
 }
 

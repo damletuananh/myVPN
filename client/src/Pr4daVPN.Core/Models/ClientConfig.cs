@@ -19,6 +19,7 @@ public sealed class ClientConfig
     public bool IsAdminMode { get; set; } = false; // Only true when authenticated with an admin key
     public string? AdminMasterKey { get; set; }
     public string KeyName { get; set; } = string.Empty; // Friendly name assigned by admin (e.g. "Tuan", "Alex")
+    public bool CloseToTray { get; set; } = true; // Minimize to system tray instead of exiting on window close
 
     private static readonly string ConfigDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),

@@ -6,6 +6,7 @@
         xmlns:vm="clr-namespace:Pr4daVPN.App.ViewModels"
         mc:Ignorable="d"
         Title="pr4daVPN - Borderless Access Tunnel"
+        Icon="app.ico"
         Height="700" Width="920"
         MinWidth="860" MinHeight="620"
         WindowStyle="None"
@@ -70,11 +71,11 @@
                                 CornerRadius="8"
                                 Padding="7"
                                 Margin="0,0,10,0"
-                                BorderBrush="{DynamicResource AccentCyanBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
                                 BorderThickness="1">
                             <Viewbox Width="16" Height="16">
                                 <Path Data="{StaticResource Pr4daHexagonLogoGeometry}"
-                                      Fill="{DynamicResource AccentCyanBrush}"/>
+                                      Fill="{DynamicResource TextPrimaryBrush}"/>
                             </Viewbox>
                         </Border>
                         <TextBlock Text="PR4DA VPN"
@@ -113,18 +114,22 @@
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- Role / Key Name Badge -->
                         <Border CornerRadius="6"
-                                Padding="10,4"
+                                Padding="8,3"
                                 Margin="0,0,14,0"
                                 Background="{DynamicResource PillBgBrush}"
                                 BorderBrush="{DynamicResource CardBorderBrush}"
                                 BorderThickness="1"
-                                MaxWidth="180">
+                                MaxWidth="180"
+                                VerticalAlignment="Center">
                             <TextBlock Text="{Binding KeyDisplayName}"
                                        FontFamily="{DynamicResource DisplayFont}"
                                        FontSize="11"
                                        FontWeight="Bold"
                                        TextTrimming="CharacterEllipsis"
-                                       ToolTip="{Binding KeyDisplayTooltip}">
+                                       ToolTip="{Binding KeyDisplayTooltip}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Foreground" Value="{DynamicResource AccentEmeraldBrush}"/>
@@ -1682,6 +1687,68 @@
                                                 <Path Data="{StaticResource IconPhosphorDesktop}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                                             </Viewbox>
                                             <TextBlock Text="Theo hệ thống" FontSize="12.5"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Window Close Option Card -->
+                        <Border Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Viewbox Width="15" Height="15" Margin="0,0,8,0">
+                                            <Path Data="{StaticResource IconPhosphorAppWindow}" Fill="{DynamicResource TextPrimaryBrush}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="KHI ĐÓNG ỨNG DỤNG"
+                                                   FontFamily="{DynamicResource DisplayFont}"
+                                                   FontSize="13"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Option 1: Minimize to Tray -->
+                                    <RadioButton Grid.Column="0"
+                                                 Style="{StaticResource ThemeSelectRadio}"
+                                                 IsChecked="{Binding CloseToTray}"
+                                                 Command="{Binding SetCloseBehaviorCommand}"
+                                                 CommandParameter="Tray"
+                                                 GroupName="AppSettingsCloseBehavior">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Viewbox Width="15" Height="15" Margin="0,0,8,0">
+                                                <Path Data="{StaticResource IconPhosphorDesktop}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                                            </Viewbox>
+                                            <TextBlock Text="Thu nhỏ về khay" FontSize="12.5"/>
+                                        </StackPanel>
+                                    </RadioButton>
+
+                                    <!-- Option 2: Exit -->
+                                    <RadioButton Grid.Column="2"
+                                                 Style="{StaticResource ThemeSelectRadio}"
+                                                 IsChecked="{Binding ExitOnClose}"
+                                                 Command="{Binding SetCloseBehaviorCommand}"
+                                                 CommandParameter="Exit"
+                                                 GroupName="AppSettingsCloseBehavior">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Viewbox Width="15" Height="15" Margin="0,0,8,0">
+                                                <Path Data="{StaticResource IconPhosphorX}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                                            </Viewbox>
+                                            <TextBlock Text="Thoát ứng dụng" FontSize="12.5"/>
                                         </StackPanel>
                                     </RadioButton>
                                 </Grid>

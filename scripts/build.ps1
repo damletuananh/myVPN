@@ -11,14 +11,20 @@ Write-Host "==========================================================" -Foregro
 $rootDir = Split-Path -Parent $PSScriptRoot
 $distDir = Join-Path $rootDir "dist"
 
-if (-not (Test-Path $distDir)) {
-    New-Item -ItemType Directory -Path $distDir | Out-Null
-}
-foreach ($sub in @("app", "service", "server")) {
-    $p = Join-Path $distDir $sub
-    if (-not (Test-Path $p)) {
-        New-Item -ItemType Directory -Path $p | Out-Null
+# Check and stop running processes to avoid file lock in dist/
+$running = Get-Process -Name "Pr4daVPN.App", "Pr4daVPN.Service" -ErrorAction SilentlyContinue
+if ($running) {
+    Write-Host "[*] Closing active Pr4daVPN processes to release file locks..." -ForegroundColor Yellow
+    foreach ($proc in $running) {
+        try {
+            Stop-Process -Id $proc.Id -Force -ErrorAction Stop
+            Write-Host "    Terminated $($proc.ProcessName) (PID: $($proc.Id))" -ForegroundColor Gray
+        }
+        catch {
+            Write-Warning "Could not stop $($proc.ProcessName) (PID: $($proc.Id)). If build fails, please right-click the Tray icon and choose 'Thoát ứng dụng' or run PowerShell as Administrator."
+        }
     }
+    Start-Sleep -Milliseconds 500
 }
 
 # 1. Run Tests

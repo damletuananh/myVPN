@@ -613,6 +613,37 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
+    public bool CloseToTray
+    {
+        get => _config.CloseToTray;
+        set
+        {
+            if (_config.CloseToTray != value)
+            {
+                _config.CloseToTray = value;
+                _config.Save();
+                OnPropertyChanged(nameof(CloseToTray));
+                OnPropertyChanged(nameof(ExitOnClose));
+            }
+        }
+    }
+
+    public bool ExitOnClose
+    {
+        get => !_config.CloseToTray;
+        set
+        {
+            if (value && _config.CloseToTray)
+            {
+                CloseToTray = false;
+            }
+            else if (!value && !_config.CloseToTray)
+            {
+                CloseToTray = true;
+            }
+        }
+    }
+
     public string StatusText
     {
         get => _statusText;
@@ -802,6 +833,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public ICommand CopyServerEndpointCommand { get; private set; } = null!;
     public ICommand ToggleThemeCommand { get; private set; } = null!;
     public ICommand SetThemeCommand { get; private set; } = null!;
+    public ICommand SetCloseBehaviorCommand { get; private set; } = null!;
     public ICommand GoToAppsTabCommand { get; private set; } = null!;
     public ICommand StartEditAccessKeyCommand { get; private set; } = null!;
     public ICommand SaveAccessKeyCommand { get; private set; } = null!;
@@ -1160,6 +1192,14 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
             if (param is string themeStr)
             {
                 SetTheme(themeStr);
+            }
+        });
+
+        SetCloseBehaviorCommand = new RelayCommand(param =>
+        {
+            if (param is string behavior)
+            {
+                CloseToTray = behavior.Equals("Tray", StringComparison.OrdinalIgnoreCase);
             }
         });
 

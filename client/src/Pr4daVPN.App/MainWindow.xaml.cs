@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using Pr4daVPN.App.Services;
 using Pr4daVPN.App.ViewModels;
 
 namespace Pr4daVPN.App;
@@ -14,6 +15,8 @@ public partial class MainWindow : Window
 {
     private const double IndicatorWidth = 40.0;
     private MainViewModel? _viewModel;
+    private TrayIconManager? _trayIconManager;
+    private bool _isExplicitExit;
 
     public MainWindow()
     {
@@ -27,6 +30,15 @@ public partial class MainWindow : Window
         {
             _viewModel = vm;
             _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+
+            _trayIconManager = new TrayIconManager(
+                window: this,
+                onOpen: ShowAndRestoreWindow,
+                onToggleTunnel: () => Dispatcher.Invoke(() => _viewModel.ToggleConnectCommand.Execute(null)),
+                onExit: () => Dispatcher.Invoke(ExitApplication)
+            );
+
+            _trayIconManager.UpdateStatus(_viewModel.IsConnected, _viewModel.IsConnecting, _viewModel.StatusText);
         }
 
         NavBarGrid.SizeChanged += (s, args) => UpdateIndicator(animate: false);
@@ -40,6 +52,13 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainViewModel.ActiveTab) || e.PropertyName == nameof(MainViewModel.IsAdmin))
         {
             Dispatcher.BeginInvoke(new Action(() => UpdateIndicator(animate: true)), DispatcherPriority.Normal);
+        }
+
+        if (e.PropertyName == nameof(MainViewModel.IsConnected) ||
+            e.PropertyName == nameof(MainViewModel.IsConnecting) ||
+            e.PropertyName == nameof(MainViewModel.StatusText))
+        {
+            _trayIconManager?.UpdateStatus(_viewModel!.IsConnected, _viewModel.IsConnecting, _viewModel.StatusText);
         }
     }
 
@@ -153,9 +172,47 @@ public partial class MainWindow : Window
         Close();
     }
 
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!_isExplicitExit && _viewModel?.CloseToTray == true)
+        {
+            e.Cancel = true;
+            Hide();
+            return;
+        }
+
+        base.OnClosing(e);
+    }
+
+    public void ShowAndRestoreWindow()
+    {
+        Dispatcher.Invoke(() =>
+        {
+            Show();
+            if (WindowState == WindowState.Minimized)
+            {
+                WindowState = WindowState.Normal;
+            }
+            Activate();
+            Topmost = true;
+            Topmost = false;
+            Focus();
+        });
+    }
+
+    public void ExitApplication()
+    {
+        _isExplicitExit = true;
+        _trayIconManager?.Dispose();
+        _trayIconManager = null;
+        Close();
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        _trayIconManager?.Dispose();
+        _trayIconManager = null;
         if (_viewModel != null)
         {
             _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
