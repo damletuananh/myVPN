@@ -6,28 +6,43 @@
         xmlns:vm="clr-namespace:Pr4daVPN.App.ViewModels"
         mc:Ignorable="d"
         Title="pr4daVPN - Borderless Access Tunnel"
-        Height="680" Width="920"
+        Height="700" Width="920"
         MinWidth="860" MinHeight="620"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        RenderOptions.BitmapScalingMode="HighQuality">
 
     <Window.DataContext>
         <vm:MainViewModel/>
     </Window.DataContext>
 
-    <!-- Outer Window DropShadow Container -->
-    <Border Margin="14"
-            Background="{StaticResource BgDarkBrush}"
-            BorderBrush="{StaticResource CardBorderBrush}"
-            BorderThickness="1"
-            CornerRadius="14">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="22" Direction="270" ShadowDepth="4" Opacity="0.65" Color="#000000"/>
-        </Border.Effect>
+    <Grid>
+        <!-- Dedicated DropShadow Layer (Empty background border prevents whole-window offscreen rasterization & font blur) -->
+        <Border Margin="14"
+                Background="{DynamicResource BgDarkBrush}"
+                CornerRadius="14">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="22" Direction="270" ShadowDepth="3" Opacity="0.40" Color="#000000"/>
+            </Border.Effect>
+        </Border>
 
-        <Grid>
+        <!-- Main Window Container (DirectX Hardware Accelerated, Pixel-Snapped, Crisp Hairline Borders) -->
+        <Border Margin="14"
+                Background="{DynamicResource BgDarkBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="14"
+                ClipToBounds="True"
+                RenderOptions.ClearTypeHint="Enabled">
+
+            <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="56"/>
                 <RowDefinition Height="50"/>
@@ -37,9 +52,9 @@
 
             <!-- 1. TITLEBAR (Draggable) -->
             <Border Grid.Row="0"
-                    Background="{StaticResource SurfaceDarkBrush}"
+                    Background="{DynamicResource SurfaceDarkBrush}"
                     CornerRadius="14,14,0,0"
-                    BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
                     BorderThickness="0,0,0,1"
                     MouseDown="OnTitleBarMouseDown">
                 <Grid Margin="18,0">
@@ -49,57 +64,73 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- App Brand -->
+                    <!-- App Brand & Sliced Hexagon Monolith Logo -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="#1E293B" CornerRadius="8" Padding="6,4" Margin="0,0,10,0" BorderBrush="{StaticResource AccentCyanBrush}" BorderThickness="1">
-                            <TextBlock Text="⚡" FontSize="14" Foreground="{StaticResource AccentCyanBrush}"/>
+                        <Border Background="{DynamicResource PillBgBrush}"
+                                CornerRadius="8"
+                                Padding="7"
+                                Margin="0,0,10,0"
+                                BorderBrush="{DynamicResource AccentCyanBrush}"
+                                BorderThickness="1">
+                            <Viewbox Width="16" Height="16">
+                                <Path Data="{StaticResource Pr4daHexagonLogoGeometry}"
+                                      Fill="{DynamicResource AccentCyanBrush}"/>
+                            </Viewbox>
                         </Border>
-                        <TextBlock Text="pr4daVPN"
-                                   FontFamily="{StaticResource PrimaryFont}"
+                        <TextBlock Text="PR4DA VPN"
+                                   FontFamily="{DynamicResource DisplayFont}"
                                    FontSize="16"
                                    FontWeight="Bold"
-                                   Foreground="#FFFFFF"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
                                    VerticalAlignment="Center"/>
-                        <Border Background="#161F2E" CornerRadius="4" Padding="6,2" Margin="10,0,0,0">
-                            <TextBlock Text="v1.0.0" FontSize="11" Foreground="{StaticResource AccentCyanBrush}" FontWeight="SemiBold"/>
+                        <Border Background="{DynamicResource PillBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="6,2"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="v1.0.0"
+                                       FontFamily="{DynamicResource CodeFont}"
+                                       FontSize="10"
+                                       Foreground="{DynamicResource AccentCyanBrush}"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
                         </Border>
                     </StackPanel>
 
-                    <!-- Center Subtitle -->
+                    <!-- Center High-Tech Architectural Subtitle -->
                     <TextBlock Grid.Column="1"
-                               Text="Borderless &amp; Anti-Censorship Tunnel"
-                               FontFamily="{StaticResource PrimaryFont}"
-                               FontSize="12"
-                               Foreground="{StaticResource TextMutedBrush}"
+                               Text="BORDERLESS ACCESS • ZERO CENSORSHIP"
+                               FontFamily="{DynamicResource DisplayFont}"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextMutedBrush}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"/>
 
-                    <!-- Right Controls (Role Badge &amp; Window Buttons) -->
+                    <!-- Right Controls (Role Badge & Window Buttons) -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <!-- Role Badge -->
-                        <Border CornerRadius="6" Padding="8,4" Margin="0,0,14,0">
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="Background" Value="#0F241C"/>
-                                    <Setter Property="BorderBrush" Value="#10B981"/>
-                                    <Setter Property="BorderThickness" Value="1"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsAdmin}" Value="True">
-                                            <Setter Property="Background" Value="#31220A"/>
-                                            <Setter Property="BorderBrush" Value="#F59E0B"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <TextBlock Text="{Binding IsAdmin, Converter={StaticResource RoleToBadge}}"
+                        <!-- Role / Key Name Badge -->
+                        <Border CornerRadius="6"
+                                Padding="10,4"
+                                Margin="0,0,14,0"
+                                Background="{DynamicResource PillBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                MaxWidth="180">
+                            <TextBlock Text="{Binding KeyDisplayName}"
+                                       FontFamily="{DynamicResource DisplayFont}"
                                        FontSize="11"
-                                       FontWeight="Bold">
+                                       FontWeight="Bold"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding KeyDisplayTooltip}">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="#10B981"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentEmeraldBrush}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsAdmin}" Value="True">
-                                                <Setter Property="Foreground" Value="#F59E0B"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource AccentAmberBrush}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -111,7 +142,7 @@
                         <Button Width="32" Height="32"
                                 Content="─"
                                 FontSize="12"
-                                Foreground="{StaticResource TextSecondaryBrush}"
+                                Foreground="{DynamicResource TextSecondaryBrush}"
                                 Background="Transparent"
                                 BorderThickness="0"
                                 Cursor="Hand"
@@ -121,7 +152,7 @@
                         <Button Width="32" Height="32"
                                 Content="✕"
                                 FontSize="13"
-                                Foreground="{StaticResource TextSecondaryBrush}"
+                                Foreground="{DynamicResource TextSecondaryBrush}"
                                 Background="Transparent"
                                 BorderThickness="0"
                                 Cursor="Hand"
@@ -130,151 +161,327 @@
                 </Grid>
             </Border>
 
-            <!-- 2. TAB NAVIGATION BAR -->
+            <!-- 2. TAB NAVIGATION BAR (Phosphor Icons & Animated Sliding Indicator) -->
             <Border Grid.Row="1"
-                    Background="{StaticResource BgDarkBrush}"
-                    BorderBrush="{StaticResource CardBorderBrush}"
+                    Background="{DynamicResource BgDarkBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
                     BorderThickness="0,0,0,1">
-                <StackPanel Orientation="Horizontal" Margin="18,6" VerticalAlignment="Center">
-                    <!-- Tab 1: Dashboard -->
-                    <Button Content="🌐 Bảng Điều Khiển"
-                            Style="{StaticResource TabNavButton}"
-                            Command="{Binding SwitchTabCommand}"
-                            CommandParameter="Dashboard"/>
+                <Grid x:Name="NavBarGrid" Margin="18,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Tab 1: Dashboard -->
+                        <Button x:Name="NavBtnDashboard"
+                                Command="{Binding SwitchTabCommand}"
+                                CommandParameter="Dashboard">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource TabNavButton}">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActiveTab}" Value="Dashboard">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="18" Height="18" Margin="0,0,8,0">
+                                    <Path Data="{StaticResource IconPhosphorSquares}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                </Viewbox>
+                                <TextBlock Text="BẢNG ĐIỀU KHIỂN"/>
+                            </StackPanel>
+                        </Button>
 
-                    <!-- Tab 2: Custom Apps -->
-                    <Button Content="🎯 Ứng Dụng Tùy Chọn"
-                            Style="{StaticResource TabNavButton}"
-                            Margin="8,0,0,0"
-                            Command="{Binding SwitchTabCommand}"
-                            CommandParameter="Apps"/>
+                        <!-- Tab 2: Custom Apps -->
+                        <Button x:Name="NavBtnApps"
+                                Margin="8,0,0,0"
+                                Command="{Binding SwitchTabCommand}"
+                                CommandParameter="Apps">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource TabNavButton}">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActiveTab}" Value="Apps">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="18" Height="18" Margin="0,0,8,0">
+                                    <Path Data="{StaticResource IconPhosphorAppWindow}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                </Viewbox>
+                                <TextBlock Text="ỨNG DỤNG TÙY CHỌN"/>
+                            </StackPanel>
+                        </Button>
 
-                    <!-- Tab 3: Admin Management (ONLY if IsAdmin == true) -->
-                    <Button Content="👑 Quản Trị Hệ Thống"
-                            Style="{StaticResource TabNavButton}"
-                            Margin="8,0,0,0"
-                            Foreground="#F59E0B"
-                            FontWeight="Bold"
-                            Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}"
-                            Command="{Binding SwitchTabCommand}"
-                            CommandParameter="Admin"/>
+                        <!-- Tab 3: Admin Management (ONLY if IsAdmin == true) -->
+                        <Button x:Name="NavBtnAdmin"
+                                Margin="8,0,0,0"
+                                FontWeight="Bold"
+                                Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}"
+                                Command="{Binding SwitchTabCommand}"
+                                CommandParameter="Admin">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource TabNavButton}">
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentAmberBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActiveTab}" Value="Admin">
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentAmberBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="18" Height="18" Margin="0,0,8,0">
+                                    <Path Data="{StaticResource IconPhosphorKey}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                </Viewbox>
+                                <TextBlock Text="QUẢN TRỊ HỆ THỐNG"/>
+                            </StackPanel>
+                        </Button>
 
-                    <!-- Tab 4: Settings -->
-                    <Button Content="⚙ Cài Đặt"
-                            Style="{StaticResource TabNavButton}"
-                            Margin="8,0,0,0"
-                            Command="{Binding SwitchTabCommand}"
-                            CommandParameter="Settings"/>
-                </StackPanel>
+                        <!-- Tab 4: Settings -->
+                        <Button x:Name="NavBtnSettings"
+                                Margin="8,0,0,0"
+                                Command="{Binding SwitchTabCommand}"
+                                CommandParameter="Settings">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource TabNavButton}">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActiveTab}" Value="Settings">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="18" Height="18" Margin="0,0,8,0">
+                                    <Path Data="{StaticResource IconPhosphorGear}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                </Viewbox>
+                                <TextBlock Text="CÀI ĐẶT"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Animated Sliding Underline Indicator (Rounded Ends Pill) -->
+                    <Border x:Name="NavIndicator"
+                            Height="3"
+                            CornerRadius="1.5"
+                            Background="{DynamicResource AccentCyanBrush}"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom"
+                            Width="0"
+                            IsHitTestVisible="False">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="NavIndicatorTransform" X="0" Y="0"/>
+                        </Border.RenderTransform>
+                    </Border>
+                </Grid>
             </Border>
 
             <!-- 3. MAIN CONTENT TABS -->
             <Grid Grid.Row="2" Margin="24,18">
 
                 <!-- VIEW 1: DASHBOARD -->
-                <Grid Visibility="{Binding ActiveTab, Converter={StaticResource TabToVis}, ConverterParameter=Dashboard}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                <ScrollViewer Visibility="{Binding ActiveTab, Converter={StaticResource TabToVis}, ConverterParameter=Dashboard}"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Focusable="False"
+                              CanContentScroll="False">
+                    <Grid Margin="0,0,0,4">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                    <!-- Top Server Info Card -->
-                    <Border Grid.Row="0"
-                            Background="{StaticResource CardBgBrush}"
-                            BorderBrush="{StaticResource CardBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="10"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="🇸🇬" FontSize="20" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="Oracle Cloud Singapore"
-                                                   FontFamily="{StaticResource PrimaryFont}"
-                                                   FontWeight="SemiBold"
-                                                   FontSize="14"
-                                                   Foreground="#FFFFFF"/>
-                                        <TextBlock Text=" • ChaCha20-Poly1305"
-                                                   FontSize="12"
-                                                   Foreground="{StaticResource TextMutedBrush}"
-                                                   VerticalAlignment="Center"
-                                                   Margin="6,0,0,0"/>
-                                    </StackPanel>
-                                    <TextBlock Text="{Binding ServerEndpoint, StringFormat='Relay: {0}'}"
-                                               FontSize="11"
-                                               Foreground="{StaticResource TextSecondaryBrush}"
-                                               Margin="0,2,0,0"/>
-                                </StackPanel>
+                        <!-- Top Bar: Virtual Assigned IP (Minimal Right-Aligned Pill) -->
+                        <Border Grid.Row="0"
+                                HorizontalAlignment="Right"
+                                Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,6"
+                                Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Virtual IP: "
+                                           FontFamily="{DynamicResource DisplayFont}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock Text="{Binding AssignedIp}"
+                                           FontFamily="{DynamicResource CodeFont}"
+                                           FontSize="12"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentCyanBrush}"/>
                             </StackPanel>
+                        </Border>
 
-                            <!-- Virtual Assigned IP -->
-                            <Border Grid.Column="1" Background="#0C1322" CornerRadius="6" Padding="10,6" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Virtual IP: " FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="{Binding AssignedIp}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}"/>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-                    </Border>
-
-                    <!-- Center Connect Button Area -->
-                    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <!-- Big Glowing Connect Button -->
-                        <Button Style="{StaticResource CircularConnectButton}"
-                                Command="{Binding ToggleConnectCommand}"
-                                Margin="0,10,0,14"/>
+                        <!-- Center Connect Button Area -->
+                        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <!-- Big Glowing Connect Button -->
+                            <Button Style="{StaticResource CircularConnectButton}"
+                                    Command="{Binding ToggleConnectCommand}"
+                                    Margin="0,4,0,10"/>
 
                         <!-- Connection Status Text -->
                         <TextBlock Text="{Binding StatusText}"
-                                   FontFamily="{StaticResource PrimaryFont}"
-                                   FontSize="17"
+                                   FontFamily="{DynamicResource DisplayFont}"
+                                   FontSize="18"
                                    FontWeight="Bold"
-                                   Foreground="#FFFFFF"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
                                    HorizontalAlignment="Center"
                                    Margin="0,0,0,4"/>
 
                         <TextBlock Text="{Binding StatusDetail}"
+                                   FontFamily="{DynamicResource PrimaryFont}"
                                    FontSize="12"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
                                    HorizontalAlignment="Center"
                                    Margin="0,0,0,10"/>
 
                         <!-- Session Timer -->
-                        <Border Background="#101826" CornerRadius="6" Padding="12,5" HorizontalAlignment="Center" Margin="0,0,0,12"
+                        <Border Background="{DynamicResource PillBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="12,5"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,0,12"
                                 Visibility="{Binding IsConnected, Converter={StaticResource BoolToVis}}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="⏱ Thời gian phiên: " FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
-                                <TextBlock Text="{Binding DurationText}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentEmeraldBrush}"/>
+                                <TextBlock Text="⏱ Thời gian phiên: "
+                                           FontFamily="{DynamicResource DisplayFont}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock Text="{Binding DurationText}"
+                                           FontFamily="{DynamicResource CodeFont}"
+                                           FontSize="12"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentEmeraldBrush}"/>
                             </StackPanel>
                         </Border>
 
-                        <!-- Tunnel Mode Selector Pill -->
-                        <Border Background="#101622" CornerRadius="10" Padding="4" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" HorizontalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <RadioButton Content="🌐 Toàn Bộ Máy (Vượt Rào Cản)"
+                        <!-- Smart Segmented Capsule Switcher -->
+                        <Border Background="{DynamicResource PillBgBrush}"
+                                CornerRadius="12"
+                                Padding="4"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                HorizontalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- Option 1: Toàn Bộ Máy -->
+                                <RadioButton Style="{StaticResource SegmentedModeRadio}"
                                              IsChecked="{Binding IsFullTunnel}"
                                              GroupName="TunnelModeGroup"
-                                             Foreground="{StaticResource TextSecondaryBrush}"
-                                             FontSize="12"
-                                             Margin="10,6"/>
-                                <RadioButton Content="🎯 Chỉ Ứng Dụng Đã Chọn"
+                                             Margin="0,0,4,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Viewbox Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconPhosphorGlobeSimple}"
+                                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="Toàn Bộ Máy"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"/>
+                                        <Border CornerRadius="4"
+                                                Background="{DynamicResource InputBgBrush}"
+                                                Padding="6,2"
+                                                Margin="8,0,0,0"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="GLOBAL"
+                                                       FontFamily="{DynamicResource CodeFont}"
+                                                       FontSize="9"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource TextMutedBrush}"/>
+                                        </Border>
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!-- Option 2: Chỉ Ứng Dụng (Phân Luồng) -->
+                                <RadioButton Style="{StaticResource SegmentedModeRadio}"
                                              IsChecked="{Binding IsCustomApp}"
-                                             GroupName="TunnelModeGroup"
-                                             Foreground="{StaticResource TextSecondaryBrush}"
-                                             FontSize="12"
-                                             Margin="10,6"/>
+                                             GroupName="TunnelModeGroup">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Viewbox Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconPhosphorCrosshair}"
+                                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="Chỉ Ứng Dụng"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"/>
+                                        <!-- Realtime App Count Badge -->
+                                        <Border CornerRadius="4"
+                                                Background="{DynamicResource InputBgBrush}"
+                                                Padding="6,2"
+                                                Margin="8,0,0,0"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding CustomAppsBadgeText}"
+                                                       FontFamily="{DynamicResource CodeFont}"
+                                                       FontSize="10"
+                                                       FontWeight="Bold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasCustomApps}" Value="False">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentAmberBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!-- Quick Jump to Apps Tab Button -->
+                                <Button Style="{StaticResource CyberButton}"
+                                        Command="{Binding GoToAppsTabCommand}"
+                                        ToolTip="Mở danh sách cấu hình ứng dụng"
+                                        Padding="8,6"
+                                        Margin="4,0,0,0"
+                                        VerticalAlignment="Center">
+                                    <Viewbox Width="15" Height="15">
+                                        <Path Data="{StaticResource IconPhosphorGear}" Fill="{DynamicResource TextSecondaryBrush}"/>
+                                    </Viewbox>
+                                </Button>
                             </StackPanel>
+                        </Border>
+
+                        <!-- Smart Contextual Insight Banner -->
+                        <Border Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,6"
+                                Margin="0,8,0,0"
+                                HorizontalAlignment="Center">
+                            <Button Style="{StaticResource TabNavButton}"
+                                    Command="{Binding GoToAppsTabCommand}"
+                                    Padding="0"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="💡 " FontSize="11" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ModeSummaryText}"
+                                               FontFamily="{DynamicResource PrimaryFont}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Text=" [Cài đặt →]"
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentCyanBrush}"
+                                               VerticalAlignment="Center"
+                                               Margin="4,0,0,0"
+                                               Visibility="{Binding CustomAppsWarningVisible, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                            </Button>
                         </Border>
                     </StackPanel>
 
-                    <!-- Bottom Telemetry Stats Grid (4 Glass Cards) -->
+                    <!-- Bottom Telemetry Stats Grid (4 Glass Cards with Phosphor Icons) -->
                     <Grid Grid.Row="2" Margin="0,10,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -284,115 +491,576 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Card 1: PING -->
-                        <Border Grid.Column="0" Margin="0,0,6,0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
-                            <StackPanel>
-                                <TextBlock Text="ĐỘ TRỄ (PING)" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                <TextBlock Text="{Binding PingDisplay}" FontSize="18" FontWeight="Bold" Foreground="{Binding PingColor}" Margin="0,4,0,0"/>
-                                <TextBlock Text="Tới Relay VPS" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            </StackPanel>
+                        <Border Grid.Column="0" Margin="0,0,6,0"
+                                Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                        <Viewbox Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconPhosphorPulse}" Fill="{DynamicResource TextMutedBrush}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="ĐỘ TRỄ (PING)"
+                                                   FontFamily="{DynamicResource DisplayFont}"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding PingDisplay}"
+                                               FontFamily="{DynamicResource CodeFont}"
+                                               FontSize="18"
+                                               FontWeight="Bold"
+                                               Foreground="{Binding PingColor}"
+                                               Margin="0,3,0,0"/>
+                                    <TextBlock Text="Tới Relay VPS"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+
+                                <!-- Live Sparkline Mini Chart -->
+                                <Grid Grid.Column="1" Width="72" Height="36" VerticalAlignment="Bottom" Margin="4,0,0,0">
+                                    <Line X1="0" Y1="35" X2="72" Y2="35" Stroke="{DynamicResource CardBorderBrush}" StrokeThickness="1" StrokeDashArray="2 2"/>
+                                    <Polygon Points="{Binding PingAreaPoints}" Fill="{Binding PingColor}" Opacity="0.14"/>
+                                    <Polyline Points="{Binding PingPoints}" Stroke="{Binding PingColor}" StrokeThickness="1.5"
+                                               StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Grid>
+                            </Grid>
                         </Border>
 
                         <!-- Card 2: DOWNLOAD SPEED -->
-                        <Border Grid.Column="1" Margin="3,0,3,0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
-                            <StackPanel>
-                                <TextBlock Text="TỐC ĐỘ TẢI XUỐNG" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                <TextBlock Text="{Binding RxSpeedFormatted}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" Margin="0,4,0,0"/>
-                                <TextBlock Text="{Binding TotalRxFormatted, StringFormat='Tổng: {0}'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            </StackPanel>
+                        <Border Grid.Column="1" Margin="3,0,3,0"
+                                Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                        <Viewbox Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconPhosphorArrowDown}" Fill="{DynamicResource TextMutedBrush}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="TỐC ĐỘ TẢI XUỐNG"
+                                                   FontFamily="{DynamicResource DisplayFont}"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding RxSpeedFormatted}"
+                                               FontFamily="{DynamicResource CodeFont}"
+                                               FontSize="18"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentCyanBrush}"
+                                               Margin="0,3,0,0"/>
+                                    <TextBlock Text="{Binding TotalRxFormatted, StringFormat='Tổng: {0}'}"
+                                               FontFamily="{DynamicResource CodeFont}"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+
+                                <!-- Live Sparkline Mini Chart -->
+                                <Grid Grid.Column="1" Width="72" Height="36" VerticalAlignment="Bottom" Margin="4,0,0,0">
+                                    <Line X1="0" Y1="35" X2="72" Y2="35" Stroke="{DynamicResource CardBorderBrush}" StrokeThickness="1" StrokeDashArray="2 2"/>
+                                    <Polygon Points="{Binding RxAreaPoints}" Fill="{DynamicResource AccentCyanBrush}" Opacity="0.14"/>
+                                    <Polyline Points="{Binding RxPoints}" Stroke="{DynamicResource AccentCyanBrush}" StrokeThickness="1.5"
+                                               StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Grid>
+                            </Grid>
                         </Border>
 
                         <!-- Card 3: UPLOAD SPEED -->
-                        <Border Grid.Column="2" Margin="3,0,3,0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
-                            <StackPanel>
-                                <TextBlock Text="TỐC ĐỘ GỬI" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                <TextBlock Text="{Binding TxSpeedFormatted}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AccentPurpleBrush}" Margin="0,4,0,0"/>
-                                <TextBlock Text="{Binding TotalTxFormatted, StringFormat='Tổng: {0}'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            </StackPanel>
+                        <Border Grid.Column="2" Margin="3,0,3,0"
+                                Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                        <Viewbox Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconPhosphorArrowUp}" Fill="{DynamicResource TextMutedBrush}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="TỐC ĐỘ GỬI"
+                                                   FontFamily="{DynamicResource DisplayFont}"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding TxSpeedFormatted}"
+                                               FontFamily="{DynamicResource CodeFont}"
+                                               FontSize="18"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentCyanBrush}"
+                                               Margin="0,3,0,0"/>
+                                    <TextBlock Text="{Binding TotalTxFormatted, StringFormat='Tổng: {0}'}"
+                                               FontFamily="{DynamicResource CodeFont}"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+
+                                <!-- Live Sparkline Mini Chart -->
+                                <Grid Grid.Column="1" Width="72" Height="36" VerticalAlignment="Bottom" Margin="4,0,0,0">
+                                    <Line X1="0" Y1="35" X2="72" Y2="35" Stroke="{DynamicResource CardBorderBrush}" StrokeThickness="1" StrokeDashArray="2 2"/>
+                                    <Polygon Points="{Binding TxAreaPoints}" Fill="{DynamicResource AccentCyanBrush}" Opacity="0.14"/>
+                                    <Polyline Points="{Binding TxPoints}" Stroke="{DynamicResource AccentCyanBrush}" StrokeThickness="1.5"
+                                               StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Grid>
+                            </Grid>
                         </Border>
 
                         <!-- Card 4: TUNNEL DRIVER -->
-                        <Border Grid.Column="3" Margin="6,0,0,0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
-                            <StackPanel>
-                                <TextBlock Text="DRIVER MẠNG" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}"/>
-                                <TextBlock Text="Wintun Layer 3" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,4,0,0"/>
-                                <TextBlock Text="Ring Buffer Zero-Copy" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            </StackPanel>
+                        <Border Grid.Column="3" Margin="6,0,0,0"
+                                Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                        <Viewbox Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconPhosphorCpu}" Fill="{DynamicResource TextMutedBrush}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="DRIVER MẠNG"
+                                                   FontFamily="{DynamicResource DisplayFont}"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Wintun Layer 3"
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="15"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               Margin="0,3,0,0"/>
+                                    <TextBlock Text="Ring Buffer Zero-Copy"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+
+                                <!-- Live Sparkline Mini Chart -->
+                                <Grid Grid.Column="1" Width="72" Height="36" VerticalAlignment="Bottom" Margin="4,0,0,0">
+                                    <Line X1="0" Y1="35" X2="72" Y2="35" Stroke="{DynamicResource CardBorderBrush}" StrokeThickness="1" StrokeDashArray="2 2"/>
+                                    <Polygon Points="{Binding DriverAreaPoints}" Fill="{DynamicResource AccentEmeraldBrush}" Opacity="0.14"/>
+                                    <Polyline Points="{Binding DriverPoints}" Stroke="{DynamicResource AccentEmeraldBrush}" StrokeThickness="1.5"
+                                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Grid>
+                            </Grid>
                         </Border>
                     </Grid>
                 </Grid>
+                </ScrollViewer>
 
                 <!-- VIEW 2: CUSTOM APP SELECTOR -->
+                <!-- VIEW 2: CUSTOM APP SELECTIVE TUNNELING -->
                 <Grid Visibility="{Binding ActiveTab, Converter={StaticResource TabToVis}, ConverterParameter=Apps}">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="160"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Info banner -->
-                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
-                        <StackPanel>
-                            <TextBlock Text="🎯 Định Tuyến Ứng Dụng Tùy Chọn (Selective Tunneling)" FontSize="15" FontWeight="Bold" Foreground="#FFFFFF"/>
-                            <TextBlock Text="Chỉ lưu lượng mạng từ các tiến trình bên dưới sẽ được mã hóa và truyền qua máy chủ pr4daVPN. Toàn bộ các tác vụ web, video, tải phim khác của bạn vẫn dùng mạng gốc với tốc độ tối đa."
-                                       TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
-                        </StackPanel>
+                    <!-- Top Box: Applied Apps Currently Active -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="12,10"
+                            Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Section Header -->
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="CÁC ỨNG DỤNG ĐANG ĐƯỢC ÁP DỤNG"
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="12"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <Border Background="{DynamicResource PillBgBrush}"
+                                            CornerRadius="4"
+                                            Padding="6,1"
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding CustomApps.Count, StringFormat='{}{0} ứng dụng'}"
+                                                   FontFamily="{DynamicResource CodeFont}"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentCyanBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Empty State -->
+                            <Grid Grid.Row="1"
+                                  Visibility="{Binding HasNoAppliedApps, Converter={StaticResource BoolToVis}}"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Center">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Viewbox Width="26" Height="26" HorizontalAlignment="Center">
+                                        <Path Data="{StaticResource Pr4daHexagonLogoGeometry}"
+                                              Fill="{DynamicResource TextMutedBrush}"/>
+                                    </Viewbox>
+                                    <TextBlock Text="Chọn app bên dưới"
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Applied Items List -->
+                            <ScrollViewer Grid.Row="1"
+                                          VerticalScrollBarVisibility="Auto"
+                                          Visibility="{Binding HasNoAppliedApps, Converter={StaticResource InverseBoolToVis}}">
+                                <ItemsControl ItemsSource="{Binding CustomApps}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource InputBgBrush}"
+                                                    BorderBrush="{DynamicResource CardBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="10,6"
+                                                    Margin="0,0,0,6">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Viewbox Grid.Column="0" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                        <Path Data="{StaticResource IconPhosphorAppWindow}" Fill="{DynamicResource AccentCyanBrush}"/>
+                                                    </Viewbox>
+
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding}"
+                                                               FontFamily="{DynamicResource CodeFont}"
+                                                               FontSize="12.5"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"/>
+
+                                                    <Border Grid.Column="2"
+                                                            Background="{DynamicResource PillBgBrush}"
+                                                            BorderBrush="{DynamicResource AccentCyanBrush}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4"
+                                                            Padding="6,2"
+                                                            Margin="0,0,10,0"
+                                                            VerticalAlignment="Center">
+                                                        <TextBlock Text="ĐANG ĐỊNH TUYẾN"
+                                                                   FontFamily="{DynamicResource DisplayFont}"
+                                                                   FontSize="10"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{DynamicResource AccentCyanBrush}"/>
+                                                    </Border>
+
+                                                    <Button Grid.Column="3"
+                                                            Style="{StaticResource CyberButton}"
+                                                            Padding="8,3"
+                                                            Foreground="{DynamicResource AccentRedBrush}"
+                                                            Command="{Binding DataContext.RemoveAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}">
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Viewbox Width="12" Height="12" Margin="0,0,4,0">
+                                                                <Path Data="{StaticResource IconPhosphorTrash}" Fill="{DynamicResource AccentRedBrush}"/>
+                                                            </Viewbox>
+                                                            <TextBlock Text="Gỡ" FontSize="11"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
                     </Border>
 
-                    <!-- Add new app input bar -->
-                    <Grid Grid.Row="1" Margin="0,0,0,14">
+                    <!-- Middle Control Bar: Scan, Add Manual -->
+                    <Grid Grid.Row="1" Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBox Grid.Column="0"
-                                 Style="{StaticResource CyberTextBox}"
-                                 Text="{Binding NewAppPath, UpdateSourceTrigger=PropertyChanged}"
-                                 Margin="0,0,8,0"
-                                 VerticalContentAlignment="Center"/>
+                        <!-- Search Filter -->
+                        <Grid Grid.Column="0" Margin="0,0,8,0">
+                            <TextBox Style="{StaticResource CyberTextBox}"
+                                     Text="{Binding AvailableAppFilter, UpdateSourceTrigger=PropertyChanged}"
+                                     Tag="tìm kiếm"
+                                     VerticalContentAlignment="Center"
+                                     Padding="30,7,10,7"/>
+                            <Viewbox Width="13" Height="13"
+                                     HorizontalAlignment="Left"
+                                     VerticalAlignment="Center"
+                                     Margin="10,0,0,0"
+                                     IsHitTestVisible="False">
+                                <Path Data="{StaticResource IconPhosphorMagnifyingGlass}"
+                                      Fill="{DynamicResource TextMutedBrush}"/>
+                            </Viewbox>
+                        </Grid>
 
+                        <!-- Quét ứng dụng -->
                         <Button Grid.Column="1"
-                                Style="{StaticResource CyberAccentButton}"
-                                Content="+ Thêm Tiến Trình"
-                                Command="{Binding AddAppCommand}"
-                                Margin="0,0,8,0"/>
+                                Style="{StaticResource CyberButton}"
+                                Command="{Binding ScanAppsCommand}"
+                                Padding="12,7"
+                                Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Margin="0,0,6,0">
+                                    <Path Data="{StaticResource IconPhosphorRefresh}" Fill="{DynamicResource TextPrimaryBrush}"/>
+                                </Viewbox>
+                                <TextBlock Text="QUÉT ỨNG DỤNG"/>
+                            </StackPanel>
+                        </Button>
 
+                        <!-- Thêm thủ công -->
                         <Button Grid.Column="2"
                                 Style="{StaticResource CyberButton}"
-                                Content="📂 Duyệt File .exe"
-                                Command="{Binding BrowseAppCommand}"/>
+                                Command="{Binding AddAppManualCommand}"
+                                Padding="12,7">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Margin="0,0,6,0">
+                                    <Path Data="{StaticResource IconPhosphorFolderOpen}" Fill="{DynamicResource TextPrimaryBrush}"/>
+                                </Viewbox>
+                                <TextBlock Text="THÊM THỦ CÔNG"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
 
-                    <!-- Monitored Apps List -->
-                    <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding CustomApps}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Background="#0C121E" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
+                    <!-- Bottom Box: Scanned / Added Available Apps with Checkbox -->
+                    <Border Grid.Row="2"
+                            Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="12,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
 
-                                                <TextBlock Grid.Column="0" Text="🎮" FontSize="16" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding}" FontSize="13" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
-                                                <Button Grid.Column="2"
-                                                        Style="{StaticResource CyberButton}"
-                                                        Content="✕ Gỡ"
-                                                        Padding="10,4"
-                                                        Foreground="{StaticResource AccentRedBrush}"
-                                                        Command="{Binding DataContext.RemoveAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                        CommandParameter="{Binding}"/>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
+                            <!-- Header with Quick Selection Controls & Confirm Action -->
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="DANH SÁCH ỨNG DỤNG KHẢ DỤNG"
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="12"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+                                    <Border Background="{DynamicResource PillBgBrush}"
+                                            CornerRadius="4"
+                                            Padding="6,1"
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding AvailableApps.Count, StringFormat='{}{0} ứng dụng'}"
+                                                   FontFamily="{DynamicResource CodeFont}"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    </Border>
+
+                                    <Border Background="{DynamicResource PillBgBrush}"
+                                            CornerRadius="4"
+                                            Padding="6,1"
+                                            Margin="6,0,0,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding SelectedAvailableCount, StringFormat='Đã tick: {0}'}"
+                                                   FontFamily="{DynamicResource CodeFont}"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentCyanBrush}"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource CyberButton}"
+                                            Command="{Binding SelectAllAppsCommand}"
+                                            Padding="8,3"
+                                            Margin="0,0,6,0">
+                                        <TextBlock Text="Chọn tất cả" FontSize="11"/>
+                                    </Button>
+                                    <Button Style="{StaticResource CyberButton}"
+                                            Command="{Binding DeselectAllAppsCommand}"
+                                            Padding="8,3"
+                                            Margin="0,0,10,0">
+                                        <TextBlock Text="Bỏ chọn" FontSize="11"/>
+                                    </Button>
+                                    <Button Style="{StaticResource CyberAccentButton}"
+                                            Command="{Binding ConfirmSelectedAppsCommand}"
+                                            Padding="14,5">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Viewbox Width="12" Height="12" Margin="0,0,6,0">
+                                                <Path Data="{StaticResource IconPhosphorCheck}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                            </Viewbox>
+                                            <TextBlock Text="XÁC NHẬN" FontWeight="Bold" FontSize="11.5"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Empty State -->
+                            <Grid Grid.Row="1"
+                                  Visibility="{Binding HasNoAvailableApps, Converter={StaticResource BoolToVis}}"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Center">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="Chưa có ứng dụng nào trong danh sách"
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Hãy bấm nút 'QUÉT ỨNG DỤNG' để tự động dò tìm hoặc 'THÊM THỦ CÔNG' file .exe"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Available Apps Items List -->
+                            <ScrollViewer Grid.Row="1"
+                                          VerticalScrollBarVisibility="Auto"
+                                          Visibility="{Binding HasNoAvailableApps, Converter={StaticResource InverseBoolToVis}}">
+                                <ItemsControl ItemsSource="{Binding AvailableAppsView}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource InputBgBrush}"
+                                                    BorderBrush="{DynamicResource CardBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="12,8"
+                                                    Margin="0,0,0,6">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!-- Checkbox to select for VPN routing -->
+                                                    <CheckBox Grid.Column="0"
+                                                              Style="{StaticResource CyberCheckBox}"
+                                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                              Margin="0,0,10,0"
+                                                              VerticalAlignment="Center"/>
+
+                                                    <!-- Icon -->
+                                                    <Viewbox Grid.Column="1" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                        <Path Data="{StaticResource IconPhosphorAppWindow}" Fill="{DynamicResource TextSecondaryBrush}"/>
+                                                    </Viewbox>
+
+                                                    <!-- Title & Subtitle/Path -->
+                                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                        <TextBlock Text="{Binding DisplayTitle}"
+                                                                   FontFamily="{DynamicResource DisplayFont}"
+                                                                   FontSize="12.5"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding Path}"
+                                                                   FontFamily="{DynamicResource CodeFont}"
+                                                                   FontSize="10.5"
+                                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   Margin="0,1,0,0">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Style.Triggers>
+                                                                        <Trigger Property="Text" Value="">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        </Trigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+
+                                                    <!-- Status Badge (Applied vs Not Applied) -->
+                                                    <Border Grid.Column="3"
+                                                            CornerRadius="4"
+                                                            Padding="6,2"
+                                                            VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{DynamicResource PillBgBrush}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+                                                                <Setter Property="BorderThickness" Value="1"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsApplied}" Value="True">
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock FontSize="10"
+                                                                   FontWeight="Bold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Text" Value="CHƯA ÁP DỤNG"/>
+                                                                    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsApplied}" Value="True">
+                                                                            <Setter Property="Text" Value="ĐÃ ÁP DỤNG"/>
+                                                                            <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
                     </Border>
                 </Grid>
 
@@ -400,113 +1068,385 @@
                 <Grid Visibility="{Binding ActiveTab, Converter={StaticResource TabToVis}, ConverterParameter=Admin}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Top Admin Stats Banner -->
-                    <Border Grid.Row="0" Background="#1D170A" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,14">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="👑 Bảng Quản Trị Hệ Thống pr4daVPN" FontSize="15" FontWeight="Bold" Foreground="#F59E0B"/>
-                                    <TextBlock Text=" (Root Master Key Mode)" FontSize="12" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="6,0,0,0"/>
-                                </StackPanel>
-                                <TextBlock Text="Bạn có toàn quyền cấp phát, kích hoạt, theo dõi dung lượng và thu hồi khóa truy cập của bạn bè mà không cần mở terminal."
-                                           FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
-                            </StackPanel>
-
-                            <Button Grid.Column="1"
-                                    Style="{StaticResource CyberButton}"
-                                    Content="🔄 Làm Mới Danh Sách"
-                                    Command="{Binding RefreshKeysCommand}"
-                                    VerticalAlignment="Center"/>
-                        </Grid>
-                    </Border>
-
                     <!-- Create Key Form Card -->
-                    <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="16"
+                            Margin="0,0,0,14">
                         <StackPanel>
-                            <TextBlock Text="+ Tạo Khóa Mới Cho Bạn Bè" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,10"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Viewbox Width="15" Height="15" Margin="0,0,6,0">
+                                            <Path Data="{StaticResource IconPhosphorKey}" Fill="{DynamicResource TextPrimaryBrush}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="CẤP PHÁT KHÓA TRUY CẬP CHO BẠN BÈ"
+                                                   FontFamily="{DynamicResource DisplayFont}"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Hệ thống tự động sinh khóa ngẫu nhiên 12 ký tự bảo mật cao. Bạn chỉ cần nhập tên người dùng."
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource CyberButton}"
+                                        Command="{Binding RefreshKeysCommand}"
+                                        VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Viewbox Width="14" Height="14" Margin="0,0,6,0">
+                                            <Path Data="{StaticResource IconPhosphorRefresh}" Fill="{DynamicResource TextPrimaryBrush}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="LÀM MỚI"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="155"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
                                 <TextBox Grid.Column="0"
                                          Style="{StaticResource CyberTextBox}"
+                                         Tag="Nhập tên bạn bè / ghi chú (VD: Dũng CS2, Máy phụ...)"
                                          Text="{Binding NewKeyDescription, UpdateSourceTrigger=PropertyChanged}"
                                          Margin="0,0,8,0"/>
 
                                 <ComboBox Grid.Column="1"
+                                          Style="{StaticResource CyberComboBox}"
                                           Margin="0,0,8,0"
-                                          Background="#0B0F17"
-                                          Foreground="#FFFFFF"
                                           SelectedValuePath="Tag"
                                           SelectedValue="{Binding NewKeyExpiresDays}">
-                                    <ComboBoxItem Content="Hết hạn: 7 Ngày" Tag="7"/>
-                                    <ComboBoxItem Content="Hết hạn: 30 Ngày" Tag="30" IsSelected="True"/>
-                                    <ComboBoxItem Content="Hết hạn: 90 Ngày" Tag="90"/>
+                                    <ComboBoxItem Content="Hạn: 7 Ngày" Tag="7"/>
+                                    <ComboBoxItem Content="Hạn: 30 Ngày" Tag="30" IsSelected="True"/>
+                                    <ComboBoxItem Content="Hạn: 90 Ngày" Tag="90"/>
+                                    <ComboBoxItem Content="Hạn: 1 Năm" Tag="365"/>
                                     <ComboBoxItem Content="Vĩnh viễn" Tag="0"/>
                                 </ComboBox>
 
                                 <Button Grid.Column="2"
-                                        Style="{StaticResource CyberAccentButton}"
-                                        Content="✨ Khởi Tạo Khóa"
-                                        Command="{Binding CreateKeyCommand}"/>
+                                         Style="{StaticResource CyberAccentButton}"
+                                         Command="{Binding CreateKeyCommand}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Viewbox Width="14" Height="14" Margin="0,0,6,0">
+                                            <Path Data="{StaticResource IconPhosphorPlus}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="TỰ SINH KHÓA"/>
+                                    </StackPanel>
+                                </Button>
                             </Grid>
+
+                            <!-- Newly Generated Key Banner (1-Click Copy) -->
+                            <Border Margin="0,12,0,0"
+                                    Padding="12,8"
+                                    Background="{DynamicResource PillBgBrush}"
+                                    BorderBrush="{DynamicResource CardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Visibility="{Binding LastCreatedKey, Converter={StaticResource BoolToVis}}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Khóa vừa tạo cho "
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding LastCreatedKeyName}"
+                                                   FontWeight="Bold"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text=": "
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,8,0"/>
+                                        <Border Background="{DynamicResource InputBgBrush}"
+                                                BorderBrush="{DynamicResource InputBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="8,3"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding LastCreatedKey}"
+                                                       FontFamily="{DynamicResource CodeFont}"
+                                                       FontWeight="Bold"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource AccentCyanBrush}"/>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <Button Grid.Column="1"
+                                            Style="{StaticResource CyberButton}"
+                                            Command="{Binding CopyKeyCommand}"
+                                            CommandParameter="{Binding LastCreatedKey}"
+                                            Padding="10,4"
+                                            VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Viewbox Width="12" Height="12" Margin="0,0,5,0">
+                                                <Path Data="{StaticResource IconPhosphorCopy}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                            </Viewbox>
+                                            <TextBlock Text="Sao chép khóa" FontSize="11" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </Border>
 
                             <!-- Error display if any -->
                             <TextBlock Text="{Binding AdminErrorMessage}"
-                                       Foreground="{StaticResource AccentRedBrush}"
+                                       Foreground="{DynamicResource AccentRedBrush}"
                                        FontSize="12"
                                        Margin="0,6,0,0"
-                                       Visibility="{Binding AdminErrorMessage, Converter={StaticResource BoolToVis}}"/>
+                                       Visibility="{Binding HasAdminErrorMessage, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
                     </Border>
 
                     <!-- Keys Table List -->
-                    <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding Keys}">
+                    <Border Grid.Row="1"
+                            Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="14,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- 1. Header Toolbar: Title & Count Badge (Grid.Row="0") -->
+                            <Grid Grid.Row="0" Margin="2,2,2,10">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="DANH SÁCH KHÓA TRUY CẬP"
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="12"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <Border Background="{DynamicResource PillBgBrush}"
+                                            BorderBrush="{DynamicResource CardBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            Padding="6,1"
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Keys.Count, StringFormat='{}{0}'}"
+                                                   FontFamily="{DynamicResource CodeFont}"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentCyanBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- 2. Excel Dashboard Table Header Row (Grid.Row="1") -->
+                            <Border Grid.Row="1"
+                                    Background="{DynamicResource PillBgBrush}"
+                                    BorderBrush="{DynamicResource CardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="12,4"
+                                    Margin="0,0,0,8"
+                                    Visibility="{Binding HasNoKeys, Converter={StaticResource InverseBoolToVis}}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="80"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="180"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Col 0: Status -->
+                                    <TextBlock Grid.Column="0"
+                                               Text="TRẠNG THÁI"
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+
+                                    <!-- Col 1: Sort by Name Button -->
+                                    <Button Grid.Column="1"
+                                            Style="{StaticResource TableHeaderSortButton}"
+                                            Command="{Binding SortByNameCommand}"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            Margin="4,0,0,0"
+                                            ToolTip="Sắp xếp theo tên bạn bè (Bấm để đổi: A-Z → Z-A → Mặc định)">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="TÊN BẠN BÈ / KHÓA"
+                                                       FontFamily="{DynamicResource DisplayFont}"
+                                                       FontSize="10"
+                                                       FontWeight="Bold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsNameSorted}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding NameSortIndicator}"
+                                                       FontFamily="{DynamicResource CodeFont}"
+                                                       FontSize="11"
+                                                       FontWeight="Bold"
+                                                       Margin="5,0,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsNameSorted}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Col 2: Sort by Expiry Button -->
+                                    <Button Grid.Column="2"
+                                            Style="{StaticResource TableHeaderSortButton}"
+                                            Command="{Binding SortByExpiryCommand}"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            Margin="6,0,0,0"
+                                            ToolTip="Sắp xếp theo hạn dùng (Bấm để đổi: Sắp hết → Vĩnh viễn → Mặc định)">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="HẾT HẠN"
+                                                       FontFamily="{DynamicResource DisplayFont}"
+                                                       FontSize="10"
+                                                       FontWeight="Bold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsExpirySorted}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding ExpirySortIndicator}"
+                                                       FontFamily="{DynamicResource CodeFont}"
+                                                       FontSize="11"
+                                                       FontWeight="Bold"
+                                                       Margin="5,0,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsExpirySorted}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Col 3: Actions -->
+                                    <TextBlock Grid.Column="3"
+                                               Text="THAO TÁC"
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,14,0"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- 3. Content: Empty State & Keys List (Grid.Row="2") -->
+                            <Grid Grid.Row="2">
+                                <!-- Empty State when HasNoKeys == True -->
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20"
+                                            Visibility="{Binding HasNoKeys, Converter={StaticResource BoolToVis}}">
+                                    <Viewbox Width="36" Height="36" Margin="0,0,0,10" Opacity="0.4">
+                                        <Path Data="{StaticResource IconPhosphorKey}" Fill="{DynamicResource TextMutedBrush}"/>
+                                    </Viewbox>
+                                    <TextBlock Text="Chưa có khóa truy cập nào"
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,0,0,4"/>
+                                    <TextBlock Text="Hãy nhập tên bạn bè ở trên và nhấn 'TỰ SINH KHÓA' để cấp phát khóa đầu tiên."
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Center"
+                                               TextAlignment="Center"/>
+                                </StackPanel>
+
+                                <!-- Keys List ScrollViewer when HasNoKeys == False -->
+                                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                              Visibility="{Binding HasNoKeys, Converter={StaticResource InverseBoolToVis}}">
+                                    <ItemsControl ItemsSource="{Binding Keys}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#0C121E" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,8">
+                                        <Border Background="{DynamicResource InputBgBrush}"
+                                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="12,10"
+                                                Margin="0,0,0,8">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="80"/>
                                                     <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="140"/>
+                                                    <ColumnDefinition Width="180"/>
                                                 </Grid.ColumnDefinitions>
 
                                                 <!-- Status Chip / Indicator -->
-                                                <Border Grid.Column="0" CornerRadius="4" Padding="6,2" Margin="0,0,12,0" VerticalAlignment="Center">
-                                                    <Border.Style>
-                                                        <Style TargetType="Border">
-                                                            <Setter Property="Background" Value="#0F241C"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Active}" Value="False">
-                                                                    <Setter Property="Background" Value="#291114"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Border.Style>
-                                                    <TextBlock FontSize="10" FontWeight="Bold">
+                                                <Border Grid.Column="0"
+                                                        Background="{DynamicResource PillBgBrush}"
+                                                        BorderBrush="{DynamicResource CardBorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="4"
+                                                        Padding="6,2"
+                                                        Width="66"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock FontFamily="{DynamicResource CodeFont}"
+                                                               FontSize="10"
+                                                               FontWeight="Bold"
+                                                               HorizontalAlignment="Center">
                                                         <TextBlock.Style>
                                                             <Style TargetType="TextBlock">
                                                                 <Setter Property="Text" Value="ACTIVE"/>
-                                                                <Setter Property="Foreground" Value="#10B981"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentEmeraldBrush}"/>
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding Active}" Value="False">
                                                                         <Setter Property="Text" Value="REVOKED"/>
-                                                                        <Setter Property="Foreground" Value="#EF4444"/>
+                                                                        <Setter Property="Foreground" Value="{DynamicResource AccentRedBrush}"/>
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -515,57 +1455,116 @@
                                                 </Border>
 
                                                 <!-- Key Details -->
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding Description}" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF"/>
-                                                        <TextBlock Text="{Binding Role, StringFormat=' ({0})'}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding Description}"
+                                                                   FontFamily="{DynamicResource DisplayFont}"
+                                                                   FontSize="13"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                        <TextBlock Text="{Binding Role, StringFormat=' ({0})'}"
+                                                                   FontFamily="{DynamicResource CodeFont}"
+                                                                   FontSize="11"
+                                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                                   VerticalAlignment="Center"/>
                                                     </StackPanel>
-                                                    <TextBlock Text="{Binding Key}" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource AccentCyanBrush}" Margin="0,2,0,0"/>
-                                                    <TextBlock Text="{Binding FormattedDataUsage}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                                    <TextBlock Text="{Binding Key}"
+                                                               FontFamily="{DynamicResource CodeFont}"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource AccentCyanBrush}"
+                                                               Margin="0,2,0,0"/>
+                                                    <TextBlock Text="{Binding FormattedDataUsage}"
+                                                               FontFamily="{DynamicResource CodeFont}"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               Margin="0,2,0,0"/>
                                                 </StackPanel>
 
                                                 <!-- Expiry Info -->
-                                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="14,0">
-                                                    <TextBlock Text="Hết hạn:" FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
-                                                    <TextBlock Text="{Binding FormattedExpires}" FontSize="11" Foreground="#FFFFFF"/>
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                    <TextBlock Text="HẾT HẠN:"
+                                                               FontFamily="{DynamicResource DisplayFont}"
+                                                               FontSize="10"
+                                                               Foreground="{DynamicResource TextMutedBrush}"/>
+                                                    <TextBlock Text="{Binding FormattedExpires}"
+                                                               FontFamily="{DynamicResource CodeFont}"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                 </StackPanel>
 
                                                 <!-- Action Buttons -->
-                                                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                                     <!-- Copy Key Button -->
                                                     <Button Style="{StaticResource CyberButton}"
-                                                            Content="📋 Copy"
                                                             Padding="8,4"
                                                             Margin="0,0,6,0"
                                                             Command="{Binding DataContext.CopyKeyCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                            CommandParameter="{Binding Key}"/>
+                                                            CommandParameter="{Binding Key}">
+                                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Viewbox Width="14" Height="14" Margin="0,0,5,0">
+                                                                <Path Data="{StaticResource IconPhosphorCopy}" Fill="{DynamicResource TextPrimaryBrush}"/>
+                                                            </Viewbox>
+                                                            <TextBlock Text="Copy"/>
+                                                        </StackPanel>
+                                                    </Button>
 
                                                     <!-- Toggle Active / Revoked Button -->
                                                     <Button Padding="8,4"
                                                             Margin="0,0,6,0"
+                                                            Visibility="{Binding CanModify, Converter={StaticResource BoolToVis}}"
                                                             Command="{Binding DataContext.ToggleKeyCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                             CommandParameter="{Binding}">
                                                         <Button.Style>
                                                             <Style TargetType="Button" BasedOn="{StaticResource CyberButton}">
-                                                                <Setter Property="Content" Value="🚫 Khóa"/>
-                                                                <Setter Property="Foreground" Value="{StaticResource AccentAmberBrush}"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentAmberBrush}"/>
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding Active}" Value="False">
-                                                                        <Setter Property="Content" Value="✅ Mở"/>
-                                                                        <Setter Property="Foreground" Value="{StaticResource AccentEmeraldBrush}"/>
+                                                                        <Setter Property="Foreground" Value="{DynamicResource AccentEmeraldBrush}"/>
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Button.Style>
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Viewbox Width="14" Height="14" Margin="0,0,5,0">
+                                                                <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                                                    <Path.Style>
+                                                                        <Style TargetType="Path">
+                                                                            <Setter Property="Data" Value="{StaticResource IconPhosphorLock}"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding Active}" Value="False">
+                                                                                    <Setter Property="Data" Value="{StaticResource IconPhosphorLockOpen}"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Path.Style>
+                                                                </Path>
+                                                            </Viewbox>
+                                                            <TextBlock>
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Text" Value="Khóa"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Active}" Value="False">
+                                                                                <Setter Property="Text" Value="Mở"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </StackPanel>
                                                     </Button>
 
                                                     <!-- Delete Key Button -->
                                                     <Button Style="{StaticResource CyberButton}"
-                                                            Content="🗑"
-                                                            Padding="8,4"
-                                                            Foreground="{StaticResource AccentRedBrush}"
+                                                            Padding="8,5"
+                                                            Foreground="{DynamicResource AccentRedBrush}"
+                                                            Visibility="{Binding CanModify, Converter={StaticResource BoolToVis}}"
                                                             Command="{Binding DataContext.DeleteKeyCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                            CommandParameter="{Binding}"/>
+                                                            CommandParameter="{Binding}">
+                                                        <Viewbox Width="14" Height="14">
+                                                            <Path Data="{StaticResource IconPhosphorTrash}" Fill="{DynamicResource AccentRedBrush}"/>
+                                                        </Viewbox>
+                                                    </Button>
                                                 </StackPanel>
                                             </Grid>
                                         </Border>
@@ -573,77 +1572,401 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </ScrollViewer>
-                    </Border>
+                    </Grid>
+                </Grid>
+            </Border>
                 </Grid>
 
-                <!-- VIEW 4: SETTINGS &amp; KEY MANAGEMENT -->
-                <Grid Visibility="{Binding ActiveTab, Converter={StaticResource TabToVis}, ConverterParameter=Settings}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
+                <!-- VIEW 4: SETTINGS & KEY MANAGEMENT -->
+                <ScrollViewer Visibility="{Binding ActiveTab, Converter={StaticResource TabToVis}, ConverterParameter=Settings}"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Focusable="False"
+                              CanContentScroll="False">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
 
                     <StackPanel Grid.Row="0" Margin="0,0,0,16">
-                        <TextBlock Text="⚙ Cài Đặt Kết Nối &amp; Khóa Bảo Mật" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,14"/>
+                        <TextBlock Text="CÀI ĐẶT"
+                                   FontFamily="{DynamicResource DisplayFont}"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   Margin="0,0,0,14"/>
 
-                        <!-- Access Key Input Card -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                        <!-- Appearance & Theme Selector Card -->
+                        <Border Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16"
+                                Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="Access Key (Khóa truy cập):" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,6"/>
-                                <Grid>
+                                <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox Grid.Column="0"
-                                             Style="{StaticResource CyberTextBox}"
-                                             Text="{Binding AccessKey, UpdateSourceTrigger=PropertyChanged}"
-                                             FontFamily="Consolas"
-                                             FontSize="12"
-                                             Margin="0,0,8,0"/>
-                                    <Button Grid.Column="1"
-                                            Style="{StaticResource CyberButton}"
-                                            Content="📋 Sao Chép"
-                                            Command="{Binding CopyKeyCommand}"/>
+                                    <TextBlock Grid.Column="0"
+                                               Text="GIAO DIỆN"
+                                               FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center"/>
+                                    <Border Grid.Column="1"
+                                            CornerRadius="6"
+                                            Padding="8,2"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding ThemeName}"
+                                                   FontFamily="{DynamicResource CodeFont}"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentCyanBrush}"/>
+                                    </Border>
                                 </Grid>
-                                <TextBlock Text="💡 Dán khóa được cấp từ người quản trị. Nếu dùng Master Key (bắt đầu bằng pr4da-master-), tab Quản Trị Hệ Thống sẽ tự động mở khóa."
-                                           FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,8,0,0"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Dark Theme Option -->
+                                    <RadioButton Grid.Column="0"
+                                                 Style="{StaticResource ThemeSelectRadio}"
+                                                 IsChecked="{Binding IsDarkTheme}"
+                                                 Command="{Binding SetThemeCommand}"
+                                                 CommandParameter="Dark"
+                                                 GroupName="AppSettingsTheme">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Viewbox Width="15" Height="15" Margin="0,0,8,0">
+                                                <Path Data="{StaticResource IconPhosphorMoon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                                            </Viewbox>
+                                            <TextBlock Text="Tối" FontSize="12.5"/>
+                                        </StackPanel>
+                                    </RadioButton>
+
+                                    <!-- Light Theme Option -->
+                                    <RadioButton Grid.Column="2"
+                                                 Style="{StaticResource ThemeSelectRadio}"
+                                                 IsChecked="{Binding IsLightTheme}"
+                                                 Command="{Binding SetThemeCommand}"
+                                                 CommandParameter="Light"
+                                                 GroupName="AppSettingsTheme">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Viewbox Width="15" Height="15" Margin="0,0,8,0">
+                                                <Path Data="{StaticResource IconPhosphorSun}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                                            </Viewbox>
+                                            <TextBlock Text="Sáng" FontSize="12.5"/>
+                                        </StackPanel>
+                                    </RadioButton>
+
+                                    <!-- System Theme Option -->
+                                    <RadioButton Grid.Column="4"
+                                                 Style="{StaticResource ThemeSelectRadio}"
+                                                 IsChecked="{Binding IsSystemTheme}"
+                                                 Command="{Binding SetThemeCommand}"
+                                                 CommandParameter="System"
+                                                 GroupName="AppSettingsTheme">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Viewbox Width="15" Height="15" Margin="0,0,8,0">
+                                                <Path Data="{StaticResource IconPhosphorDesktop}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                                            </Viewbox>
+                                            <TextBlock Text="Theo hệ thống" FontSize="12.5"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Connected Protection Notice Banner -->
+                        <Border Visibility="{Binding CanEditSettings, Converter={StaticResource InverseBoolToVis}}"
+                                Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource AccentAmberBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,8"
+                                Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="14" Height="14" Margin="0,0,8,0">
+                                    <Path Data="{StaticResource IconPhosphorLock}" Fill="{DynamicResource AccentAmberBrush}"/>
+                                </Viewbox>
+                                <TextBlock Text="Đang trong phiên kết nối VPN: Cấu hình khóa và máy chủ được khóa an toàn. Vui lòng ngắt kết nối trước khi chỉnh sửa."
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentAmberBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Access Key Input Card -->
+                        <Border Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Viewbox Width="14" Height="14" Margin="0,0,6,0">
+                                            <Path Data="{StaticResource IconPhosphorKey}" Fill="{DynamicResource TextPrimaryBrush}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="Access Key (Khóa truy cập):"
+                                                   FontFamily="{DynamicResource DisplayFont}"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <Border Visibility="{Binding HasKeyName, Converter={StaticResource BoolToVis}}"
+                                                Background="{DynamicResource PillBgBrush}"
+                                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="6,2"
+                                                Margin="8,0,0,0"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding KeyName, StringFormat='Tên: {0}'}"
+                                                       FontFamily="{DynamicResource DisplayFont}"
+                                                       FontSize="10"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource AccentCyanBrush}"/>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- Action Buttons: View Mode -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                Visibility="{Binding IsEditingAccessKey, Converter={StaticResource InverseBoolToVis}}">
+                                        <Button Style="{StaticResource CyberAccentButton}"
+                                                Command="{Binding StartEditAccessKeyCommand}"
+                                                IsEnabled="{Binding CanEditSettings}"
+                                                Padding="8,4"
+                                                ToolTip="Mở khóa để thay đổi khóa truy cập">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13" Margin="0,0,5,0">
+                                                    <Path Data="{StaticResource IconPhosphorPencil}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </Viewbox>
+                                                <TextBlock Text="Đổi Khóa"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+
+                                    <!-- Action Buttons: Edit Mode -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                Visibility="{Binding IsEditingAccessKey, Converter={StaticResource BoolToVis}}">
+                                        <Button Style="{StaticResource CyberAccentButton}"
+                                                Command="{Binding SaveAccessKeyCommand}"
+                                                Padding="8,4"
+                                                Margin="0,0,4,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13" Margin="0,0,5,0">
+                                                    <Path Data="{StaticResource IconPhosphorCheck}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </Viewbox>
+                                                <TextBlock Text="Lưu"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource CyberButton}"
+                                                Command="{Binding CancelEditAccessKeyCommand}"
+                                                Padding="8,4">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13" Margin="0,0,5,0">
+                                                    <Path Data="{StaticResource IconPhosphorX}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </Viewbox>
+                                                <TextBlock Text="Hủy"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Read-only display when locked with inline Copy button -->
+                                <Grid Visibility="{Binding IsEditingAccessKey, Converter={StaticResource InverseBoolToVis}}">
+                                    <TextBox Style="{StaticResource CyberTextBox}"
+                                             Text="{Binding AccessKey, Mode=OneWay}"
+                                             IsReadOnly="True"
+                                             Padding="12,8,95,8"
+                                             FontFamily="{DynamicResource CodeFont}"
+                                             Background="{DynamicResource InputBgBrush}"
+                                             BorderBrush="{DynamicResource CardBorderBrush}"/>
+                                    <Button Style="{StaticResource CyberButton}"
+                                            Command="{Binding CopyKeyCommand}"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Padding="6,3"
+                                            Height="24"
+                                            Margin="0,0,4,0"
+                                            ToolTip="Sao chép khóa vào bộ nhớ tạm">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Viewbox Width="12" Height="12" Margin="0,0,4,0">
+                                                <Path Data="{StaticResource IconPhosphorCopy}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                            </Viewbox>
+                                            <TextBlock Text="Sao Chép" FontSize="11" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Editable input when unlocked -->
+                                <TextBox Style="{StaticResource CyberTextBox}"
+                                         Text="{Binding DraftAccessKey, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="False"
+                                         FontFamily="{DynamicResource CodeFont}"
+                                         Visibility="{Binding IsEditingAccessKey, Converter={StaticResource BoolToVis}}"
+                                         BorderBrush="{DynamicResource AccentCyanBrush}"/>
+
+                                <!-- Error message if any -->
+                                <TextBlock Text="{Binding AccessKeyError}"
+                                           Foreground="{DynamicResource AccentRedBrush}"
+                                           FontSize="11"
+                                           Margin="0,4,0,0"
+                                           Visibility="{Binding HasAccessKeyError, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
                         </Border>
 
                         <!-- Server Endpoint Input Card -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                        <Border Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16"
+                                Margin="0">
                             <StackPanel>
-                                <TextBlock Text="Địa chỉ máy chủ Relay (Server Endpoint):" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,6"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Viewbox Width="14" Height="14" Margin="0,0,6,0">
+                                            <Path Data="{StaticResource IconPhosphorGlobeSimple}" Fill="{DynamicResource TextPrimaryBrush}"/>
+                                        </Viewbox>
+                                        <TextBlock Text="Địa chỉ máy chủ Relay (Server Endpoint):"
+                                                   FontFamily="{DynamicResource DisplayFont}"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </StackPanel>
+
+                                    <!-- Action Buttons: View Mode -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                Visibility="{Binding IsEditingServerEndpoint, Converter={StaticResource InverseBoolToVis}}">
+                                        <Button Style="{StaticResource CyberButton}"
+                                                Command="{Binding ResetDefaultServerEndpointCommand}"
+                                                IsEnabled="{Binding CanEditSettings}"
+                                                Padding="8,4"
+                                                Margin="0,0,4,0"
+                                                ToolTip="Khôi phục địa chỉ máy chủ mặc định">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13" Margin="0,0,5,0">
+                                                    <Path Data="{StaticResource IconPhosphorRefresh}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </Viewbox>
+                                                <TextBlock Text="Mặc Định"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource CyberAccentButton}"
+                                                Command="{Binding StartEditServerEndpointCommand}"
+                                                IsEnabled="{Binding CanEditSettings}"
+                                                Padding="8,4"
+                                                ToolTip="Mở khóa để thay đổi địa chỉ máy chủ">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13" Margin="0,0,5,0">
+                                                    <Path Data="{StaticResource IconPhosphorPencil}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </Viewbox>
+                                                <TextBlock Text="Chỉnh Sửa"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+
+                                    <!-- Action Buttons: Edit Mode -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                Visibility="{Binding IsEditingServerEndpoint, Converter={StaticResource BoolToVis}}">
+                                        <Button Style="{StaticResource CyberAccentButton}"
+                                                Command="{Binding SaveServerEndpointCommand}"
+                                                Padding="8,4"
+                                                Margin="0,0,4,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13" Margin="0,0,5,0">
+                                                    <Path Data="{StaticResource IconPhosphorCheck}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </Viewbox>
+                                                <TextBlock Text="Lưu"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource CyberButton}"
+                                                Command="{Binding CancelEditServerEndpointCommand}"
+                                                Padding="8,4">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13" Margin="0,0,5,0">
+                                                    <Path Data="{StaticResource IconPhosphorX}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                                </Viewbox>
+                                                <TextBlock Text="Hủy"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Read-only display when locked with inline Copy button -->
+                                <Grid Visibility="{Binding IsEditingServerEndpoint, Converter={StaticResource InverseBoolToVis}}">
+                                    <TextBox Style="{StaticResource CyberTextBox}"
+                                             Text="{Binding ServerEndpoint, Mode=OneWay}"
+                                             IsReadOnly="True"
+                                             Padding="12,8,95,8"
+                                             FontFamily="{DynamicResource CodeFont}"
+                                             Background="{DynamicResource InputBgBrush}"
+                                             BorderBrush="{DynamicResource CardBorderBrush}"/>
+                                    <Button Style="{StaticResource CyberButton}"
+                                            Command="{Binding CopyServerEndpointCommand}"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Padding="6,3"
+                                            Height="24"
+                                            Margin="0,0,4,0"
+                                            ToolTip="Sao chép địa chỉ máy chủ vào bộ nhớ tạm">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Viewbox Width="12" Height="12" Margin="0,0,4,0">
+                                                <Path Data="{StaticResource IconPhosphorCopy}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                            </Viewbox>
+                                            <TextBlock Text="Sao Chép" FontSize="11" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Editable input when unlocked -->
                                 <TextBox Style="{StaticResource CyberTextBox}"
-                                         Text="{Binding ServerEndpoint, UpdateSourceTrigger=PropertyChanged}"
-                                         FontFamily="Consolas"
-                                         FontSize="12"/>
-                                <TextBlock Text="Mặc định: 138.2.78.202:51820 (Oracle Cloud Infrastructure Singapore)"
-                                           FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,6,0,0"/>
+                                         Text="{Binding DraftServerEndpoint, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="False"
+                                         FontFamily="{DynamicResource CodeFont}"
+                                         Visibility="{Binding IsEditingServerEndpoint, Converter={StaticResource BoolToVis}}"
+                                         BorderBrush="{DynamicResource AccentCyanBrush}"/>
+
+                                <!-- Error message if any -->
+                                <TextBlock Text="{Binding ServerEndpointError}"
+                                           Foreground="{DynamicResource AccentRedBrush}"
+                                           FontSize="11"
+                                           Margin="0,4,0,0"
+                                           Visibility="{Binding HasServerEndpointError, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
                         </Border>
 
-                        <!-- Architecture Info -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
-                            <StackPanel>
-                                <TextBlock Text="Kiến Trúc &amp; Công Nghệ Lõi" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,8"/>
-                                <TextBlock Text="• Mật mã học: ChaCha20-Poly1305 AEAD + HKDF-SHA256 (Kháng kiểm duyệt gói tin DPI)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2"/>
-                                <TextBlock Text="• Windows Driver: Wintun Ring Buffer Driver (Layer 3 IP tunnel, Zero-Copy throughput)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2"/>
-                                <TextBlock Text="• Linux Relay: TUN pr4da0 + Go High-Concurrency Engine + iptables NAT Masquerade" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2"/>
-                                <TextBlock Text="• Anti-Leak: Dual /1 Routing (0.0.0.0/1 + 128.0.0.0/1) bảo toàn tuyến đường vật lý gốc" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2"/>
-                            </StackPanel>
-                        </Border>
                     </StackPanel>
                 </Grid>
+                </ScrollViewer>
 
             </Grid>
 
             <!-- 4. FOOTER STATUS STRIP -->
             <Border Grid.Row="3"
-                    Background="{StaticResource SurfaceDarkBrush}"
+                    Background="{DynamicResource SurfaceDarkBrush}"
                     CornerRadius="0,0,14,14"
-                    BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
                     BorderThickness="0,1,0,0"
                     Padding="18,0">
                 <Grid VerticalAlignment="Center">
@@ -656,45 +1979,34 @@
                         <Ellipse Width="8" Height="8" Margin="0,0,8,0">
                             <Ellipse.Style>
                                 <Style TargetType="Ellipse">
-                                    <Setter Property="Fill" Value="#6B7280"/>
+                                    <Setter Property="Fill" Value="{DynamicResource TextMutedBrush}"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsConnected}" Value="True">
-                                            <Setter Property="Fill" Value="#10B981"/>
+                                            <Setter Property="Fill" Value="{DynamicResource AccentEmeraldBrush}"/>
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding IsConnecting}" Value="True">
-                                            <Setter Property="Fill" Value="#F59E0B"/>
+                                            <Setter Property="Fill" Value="{DynamicResource AccentAmberBrush}"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </Ellipse.Style>
                         </Ellipse>
-                        <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding StatusText}"
+                                   FontFamily="{DynamicResource DisplayFont}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
                     </StackPanel>
 
-                    <TextBlock Grid.Column="1" Text="pr4daVPN • Ultra-low Latency Network" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                    <TextBlock Grid.Column="1"
+                               Text="PR4DA VPN • ULTRA SAFE NETWORK"
+                               FontFamily="{DynamicResource DisplayFont}"
+                               FontSize="10"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextMutedBrush}"/>
                 </Grid>
-            </Border>
-
-            <!-- 5. FLOATING TOAST NOTIFICATION OVERLAY -->
-            <Border Grid.Row="2"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Bottom"
-                    Margin="0,0,0,20"
-                    Background="#1E293B"
-                    BorderBrush="{StaticResource AccentCyanBrush}"
-                    BorderThickness="1"
-                    CornerRadius="20"
-                    Padding="18,8"
-                    Visibility="{Binding IsToastVisible, Converter={StaticResource BoolToVis}}">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="12" Direction="270" ShadowDepth="2" Opacity="0.5" Color="#00F0FF"/>
-                </Border.Effect>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="✨ " FontSize="12" Foreground="{StaticResource AccentCyanBrush}"/>
-                    <TextBlock Text="{Binding ToastMessage}" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF"/>
-                </StackPanel>
             </Border>
 
         </Grid>
     </Border>
+    </Grid>
 </Window>

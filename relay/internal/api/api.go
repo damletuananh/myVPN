@@ -45,14 +45,25 @@ func NewServer(
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 
-	// Public / Unprotected status endpoint
+	// Public / Unprotected status & verify endpoints
 	mux.HandleFunc("GET /api/v1/status", s.handleStatus)
+	mux.HandleFunc("GET /api/v1/auth/verify", s.handleVerifyKey)
+	mux.HandleFunc("POST /api/v1/auth/verify", s.handleVerifyKey)
 
-	// Admin-protected endpoints
+	// Admin-protected endpoints (both /admin/keys and /keys aliases)
 	mux.HandleFunc("GET /api/v1/admin/keys", s.authMiddleware(s.handleListKeys))
+	mux.HandleFunc("GET /api/v1/keys", s.authMiddleware(s.handleListKeys))
+
 	mux.HandleFunc("POST /api/v1/admin/keys", s.authMiddleware(s.handleCreateKey))
+	mux.HandleFunc("POST /api/v1/keys", s.authMiddleware(s.handleCreateKey))
+
 	mux.HandleFunc("PUT /api/v1/admin/keys/{id}/toggle", s.authMiddleware(s.handleToggleKey))
+	mux.HandleFunc("PUT /api/v1/admin/keys/{id}", s.authMiddleware(s.handleToggleKey))
+	mux.HandleFunc("PUT /api/v1/keys/{id}/toggle", s.authMiddleware(s.handleToggleKey))
+	mux.HandleFunc("PUT /api/v1/keys/{id}", s.authMiddleware(s.handleToggleKey))
+
 	mux.HandleFunc("DELETE /api/v1/admin/keys/{id}", s.authMiddleware(s.handleDeleteKey))
+	mux.HandleFunc("DELETE /api/v1/keys/{id}", s.authMiddleware(s.handleDeleteKey))
 
 	return s.corsMiddleware(mux)
 }
@@ -140,6 +151,53 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, resp)
 }
 
+// GET or POST /api/v1/auth/verify
+func (s *Server) handleVerifyKey(w http.ResponseWriter, r *http.Request) {
+	key := strings.TrimSpace(r.URL.Query().Get("key"))
+	if key == "" {
+		authHeader := r.Header.Get("Authorization")
+		if authHeader != "" {
+			parts := strings.SplitN(authHeader, " ", 2)
+			if len(parts) == 2 && strings.EqualFold(parts[0], "Bearer") {
+				key = strings.TrimSpace(parts[1])
+			}
+		}
+	}
+	if key == "" && r.Method == http.MethodPost {
+		var body struct {
+			Key string `json:"key"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		key = strings.TrimSpace(body.Key)
+	}
+	if key == "" {
+		s.writeError(w, http.StatusBadRequest, "missing key parameter")
+		return
+	}
+
+	entry, err := s.keyManager.GetByKey(key)
+	if err != nil {
+		s.writeJSON(w, http.StatusOK, map[string]any{
+			"valid":   false,
+			"error":   "key not found",
+			"isAdmin": false,
+		})
+		return
+	}
+
+	s.writeJSON(w, http.StatusOK, map[string]any{
+		"valid":       entry.Status == auth.StatusActive,
+		"key":         entry.Key,
+		"id":          entry.ID,
+		"name":        entry.Name,
+		"description": entry.Description,
+		"role":        entry.Role,
+		"status":      entry.Status,
+		"active":      entry.Active,
+		"isAdmin":     entry.Role == auth.RoleAdmin,
+	})
+}
+
 type KeyResponse struct {
 	*auth.KeyEntry
 	IsOnline bool `json:"isOnline"`
@@ -171,8 +229,9 @@ func (s *Server) handleListKeys(w http.ResponseWriter, r *http.Request) {
 }
 
 type CreateKeyRequest struct {
-	Name string `json:"name"`
-	Role string `json:"role"`
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	Role        string `json:"role"`
 }
 
 // POST /api/v1/admin/keys
@@ -183,8 +242,12 @@ func (s *Server) handleCreateKey(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if strings.TrimSpace(req.Name) == "" {
-		s.writeError(w, http.StatusBadRequest, "name field cannot be empty")
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
+		name = strings.TrimSpace(req.Description)
+	}
+	if name == "" {
+		s.writeError(w, http.StatusBadRequest, "name or description field cannot be empty")
 		return
 	}
 
@@ -193,7 +256,7 @@ func (s *Server) handleCreateKey(w http.ResponseWriter, r *http.Request) {
 		role = auth.RoleAdmin
 	}
 
-	entry, err := s.keyManager.Create(req.Name, role)
+	entry, err := s.keyManager.Create(name, role)
 	if err != nil {
 		s.writeError(w, http.StatusInternalServerError, err.Error())
 		return
@@ -243,7 +306,7 @@ func (s *Server) handleDeleteKey(w http.ResponseWriter, r *http.Request) {
 	// Check if key exists to terminate session first
 	keys := s.keyManager.List()
 	for _, k := range keys {
-		if k.ID == id && s.sessions != nil {
+		if (k.ID == id || k.Key == id) && s.sessions != nil {
 			for sessID := uint16(1); sessID <= 254; sessID++ {
 				if sess := s.sessions.GetByID(sessID); sess != nil && sess.KeyEntry.Key == k.Key {
 					s.sessions.Remove(sessID)

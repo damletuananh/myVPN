@@ -52,9 +52,9 @@ public sealed class RoleToBadgeConverter : IValueConverter
     {
         if (value is bool isAdmin && isAdmin)
         {
-            return "👑 QUẢN TRỊ VIÊN";
+            return "QUẢN TRỊ VIÊN";
         }
-        return "👤 BORDERLESS USER";
+        return "THÀNH VIÊN";
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

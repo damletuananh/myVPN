@@ -15,6 +15,10 @@ public sealed class ClientConfig
     public TunnelMode Mode { get; set; } = TunnelMode.FullTunnel;
     public List<string> CustomApps { get; set; } = ["RobloxPlayerBeta.exe", "RobloxPlayerLauncher.exe", "VALORANT-Win64-Shipping.exe", "Steam.exe"];
     public bool AutoReconnect { get; set; } = true;
+    public string Theme { get; set; } = "Dark"; // "Dark" (VANTA) | "Light" (ELEVARE) | "System" (Sync with OS)
+    public bool IsAdminMode { get; set; } = false; // Only true when authenticated with an admin key
+    public string? AdminMasterKey { get; set; }
+    public string KeyName { get; set; } = string.Empty; // Friendly name assigned by admin (e.g. "Tuan", "Alex")
 
     private static readonly string ConfigDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
@@ -22,14 +26,25 @@ public sealed class ClientConfig
     private static readonly string ConfigPath = Path.Combine(ConfigDir, "config.json");
 
     public static ClientConfig LoadOrCreate()
-    {
+    {   
         try
         {
             if (File.Exists(ConfigPath))
             {
                 string json = File.ReadAllText(ConfigPath);
                 var config = JsonSerializer.Deserialize<ClientConfig>(json);
-                if (config != null) return config;
+                if (config != null)
+                {
+                    // Sanitize IsAdminMode: Never grant admin to regular user keys
+                    bool isMaster = !string.IsNullOrWhiteSpace(config.AccessKey) &&
+                                    (config.AccessKey.Trim().StartsWith("pr4da-master-", StringComparison.OrdinalIgnoreCase) ||
+                                     (!string.IsNullOrWhiteSpace(config.AdminMasterKey) && config.AccessKey.Trim() == config.AdminMasterKey.Trim()));
+                    if (!isMaster)
+                    {
+                        config.IsAdminMode = false;
+                    }
+                    return config;
+                }
             }
         }
         catch { }

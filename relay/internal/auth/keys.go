@@ -28,14 +28,16 @@ var (
 
 // KeyEntry represents an access credential for pr4daVPN.
 type KeyEntry struct {
-	ID         string    `json:"id"`
-	Name       string    `json:"name"`
-	Role       string    `json:"role"` // "admin" or "user"
-	Key        string    `json:"key"`  // e.g. "pr4da-master-..." or "pr4da-live-..."
-	Status     string    `json:"status"` // "active" or "revoked"
-	CreatedAt  time.Time `json:"createdAt"`
-	LastSeenAt time.Time `json:"lastSeenAt"`
-	BytesUsed  uint64    `json:"bytesUsed"`
+	ID          string    `json:"id"`
+	Name        string    `json:"name"`
+	Description string    `json:"description,omitempty"`
+	Role        string    `json:"role"` // "admin" or "user"
+	Key         string    `json:"key"`  // e.g. "pr4da-master-..." or "pr4da-live-..."
+	Status      string    `json:"status"` // "active" or "revoked"
+	Active      bool      `json:"active"`
+	CreatedAt   time.Time `json:"createdAt"`
+	LastSeenAt  time.Time `json:"lastSeenAt"`
+	BytesUsed   uint64    `json:"bytesUsed"`
 }
 
 // KeyManager handles persistent, thread-safe access key management.
@@ -83,15 +85,17 @@ func NewKeyManager(path string, defaultAdminKey string) (*KeyManager, error) {
 	return km, nil
 }
 
-// GenerateKeyString generates a random 32-byte hex key with role prefix.
+const KeyCharset = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+// GenerateKeyString generates a secure random 12-character alphanumeric key.
 func GenerateKeyString(role string) string {
-	b := make([]byte, 16)
+	b := make([]byte, 12)
 	_, _ = rand.Read(b)
-	prefix := "live"
-	if role == RoleAdmin {
-		prefix = "master"
+	result := make([]byte, 12)
+	for i := 0; i < 12; i++ {
+		result[i] = KeyCharset[int(b[i])%len(KeyCharset)]
 	}
-	return fmt.Sprintf("pr4da-%s-%s", prefix, hex.EncodeToString(b))
+	return string(result)
 }
 
 // Validate checks if a key exists and is in active status.
@@ -138,13 +142,15 @@ func (km *KeyManager) Create(name, role string) (*KeyEntry, error) {
 	keyStr := GenerateKeyString(role)
 
 	entry := &KeyEntry{
-		ID:         id,
-		Name:       name,
-		Role:       role,
-		Key:        keyStr,
-		Status:     StatusActive,
-		CreatedAt:  time.Now().UTC(),
-		LastSeenAt: time.Now().UTC(),
+		ID:          id,
+		Name:        name,
+		Description: name,
+		Role:        role,
+		Key:         keyStr,
+		Status:      StatusActive,
+		Active:      true,
+		CreatedAt:   time.Now().UTC(),
+		LastSeenAt:  time.Now().UTC(),
 	}
 
 	km.keys[entry.Key] = entry
@@ -166,13 +172,25 @@ func (km *KeyManager) Toggle(id string) (*KeyEntry, error) {
 
 	entry, ok := km.byID[id]
 	if !ok {
+		entry, ok = km.keys[id]
+	}
+	if !ok {
 		return nil, ErrKeyNotFound
+	}
+
+	if entry.Role == RoleAdmin {
+		return nil, errors.New("admin master key cannot be revoked or modified")
 	}
 
 	if entry.Status == StatusActive {
 		entry.Status = StatusRevoked
+		entry.Active = false
 	} else {
 		entry.Status = StatusActive
+		entry.Active = true
+	}
+	if entry.Description == "" {
+		entry.Description = entry.Name
 	}
 
 	if err := km.save(); err != nil {
@@ -188,7 +206,14 @@ func (km *KeyManager) Delete(id string) error {
 
 	entry, ok := km.byID[id]
 	if !ok {
+		entry, ok = km.keys[id]
+	}
+	if !ok {
 		return ErrKeyNotFound
+	}
+
+	if entry.Role == RoleAdmin {
+		return errors.New("admin master key cannot be deleted")
 	}
 
 	delete(km.keys, entry.Key)
@@ -205,6 +230,10 @@ func (km *KeyManager) List() []*KeyEntry {
 	list := make([]*KeyEntry, 0, len(km.byID))
 	for _, entry := range km.byID {
 		copyEntry := *entry
+		if copyEntry.Description == "" {
+			copyEntry.Description = copyEntry.Name
+		}
+		copyEntry.Active = (copyEntry.Status == StatusActive)
 		list = append(list, &copyEntry)
 	}
 	return list
@@ -236,6 +265,10 @@ func (km *KeyManager) load() error {
 	}
 
 	for _, e := range entries {
+		if e.Description == "" {
+			e.Description = e.Name
+		}
+		e.Active = (e.Status == StatusActive)
 		km.keys[e.Key] = e
 		km.byID[e.ID] = e
 	}

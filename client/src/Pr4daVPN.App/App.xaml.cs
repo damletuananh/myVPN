@@ -10,6 +10,13 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        try
+        {
+            var config = Core.Models.ClientConfig.LoadOrCreate();
+            Services.ThemeManager.ApplyTheme(config.Theme);
+        }
+        catch { }
+
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnCurrentDomainUnhandledException;
 
