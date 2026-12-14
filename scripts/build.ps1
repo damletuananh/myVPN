@@ -1,96 +1,99 @@
 param(
-    [string]$Configuration = "Release"
+    [switch]$DebugBuild
 )
 
 $ErrorActionPreference = "Stop"
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  pr4daVPN v1.0.0 1-Click Unified Production Build Script" -ForegroundColor Cyan
+Write-Host "  simpleVPN 100% Rust Unified Build Script" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
 $rootDir = Split-Path -Parent $PSScriptRoot
 $distDir = Join-Path $rootDir "dist"
+$profileDir = if ($DebugBuild) { "debug" } else { "release" }
 
-# Check and stop running processes to avoid file lock in dist/
-$running = Get-Process -Name "Pr4daVPN.App", "Pr4daVPN.Service" -ErrorAction SilentlyContinue
+# Stop running simpleVPN processes to avoid file locks
+$running = Get-Process -Name "simplevpn-app", "simplevpn-service" -ErrorAction SilentlyContinue
 if ($running) {
-    Write-Host "[*] Closing active Pr4daVPN processes to release file locks..." -ForegroundColor Yellow
+    Write-Host "[*] Closing active simpleVPN processes..." -ForegroundColor Yellow
     foreach ($proc in $running) {
         try {
             Stop-Process -Id $proc.Id -Force -ErrorAction Stop
-            Write-Host "    Terminated $($proc.ProcessName) (PID: $($proc.Id))" -ForegroundColor Gray
         }
         catch {
-            Write-Warning "Could not stop $($proc.ProcessName) (PID: $($proc.Id)). If build fails, please right-click the Tray icon and choose 'Thoát ứng dụng' or run PowerShell as Administrator."
+            Write-Warning "Could not stop $($proc.ProcessName) (PID: $($proc.Id))."
         }
     }
-    Start-Sleep -Milliseconds 500
+    Start-Sleep -Milliseconds 400
 }
 
-# 1. Run Tests
-Write-Host "`n[1/4] Running automated test suite..." -ForegroundColor Yellow
-Push-Location (Join-Path $rootDir "client")
+Push-Location $rootDir
 try {
-    dotnet test Pr4daVPN.sln -c $Configuration --nologo
-    if ($LASTEXITCODE -ne 0) { throw "Unit tests failed!" }
+    # 1. Workspace Tests
+    Write-Host "`n[1/3] Running workspace unit & integration tests..." -ForegroundColor Yellow
+    cargo test --workspace
+    if ($LASTEXITCODE -ne 0) { throw "Workspace tests failed!" }
+
+    # 2. Build Windows Client Binaries (Pure-ASCII TUI App + Elevated Service)
+    Write-Host "`n[2/3] Building simplevpn-app and simplevpn-service ($profileDir)..." -ForegroundColor Yellow
+    if ($DebugBuild) {
+        cargo build -p simplevpn-app -p simplevpn-service
+    }
+    else {
+        cargo build --release -p simplevpn-app -p simplevpn-service
+    }
+    if ($LASTEXITCODE -ne 0) { throw "Client build failed!" }
+
+    $targetBinDir = Join-Path $rootDir "target\$profileDir"
+    $appOut = Join-Path $distDir "app"
+    $serviceOut = Join-Path $distDir "service"
+    New-Item -ItemType Directory -Force -Path $appOut, $serviceOut | Out-Null
+
+    $wintunSrc = Join-Path $rootDir "assets\native\wintun\wintun.dll"
+    $icoSrc = Join-Path $rootDir "assets\app.ico"
+
+    Copy-Item -Force (Join-Path $targetBinDir "simplevpn-app.exe") (Join-Path $appOut "simplevpn-app.exe")
+    Copy-Item -Force $icoSrc (Join-Path $appOut "app.ico")
+
+    $serviceRunning = Get-Process "simplevpn-service" -ErrorAction SilentlyContinue
+    if (-not $serviceRunning) {
+        Copy-Item -Force (Join-Path $targetBinDir "simplevpn-service.exe") (Join-Path $appOut "simplevpn-service.exe")
+        Copy-Item -Force $wintunSrc (Join-Path $appOut "wintun.dll")
+        Copy-Item -Force (Join-Path $targetBinDir "simplevpn-service.exe") (Join-Path $serviceOut "simplevpn-service.exe")
+        Copy-Item -Force $wintunSrc (Join-Path $serviceOut "wintun.dll")
+    }
+    else {
+        Write-Warning "simplevpn-service is still running elevated; skipped overwriting locked simplevpn-service.exe / wintun.dll."
+    }
+
+    # 3. Optional Linux Cross-Compilation for Relay if target is installed
+    Write-Host "`n[3/3] Checking Rust Linux target for Relay Server..." -ForegroundColor Yellow
+    $targets = rustup target list --installed 2>$null
+    if ($targets -match "x86_64-unknown-linux-musl") {
+        if ($DebugBuild) {
+            cargo build --target x86_64-unknown-linux-musl -p simplevpn-relay
+        }
+        else {
+            cargo build --release --target x86_64-unknown-linux-musl -p simplevpn-relay
+        }
+        if ($LASTEXITCODE -eq 0) {
+            $serverOut = Join-Path $distDir "server"
+            New-Item -ItemType Directory -Force -Path $serverOut | Out-Null
+            Copy-Item -Force (Join-Path $rootDir "target\x86_64-unknown-linux-musl\$profileDir\simplevpn-relay") (Join-Path $serverOut "simplevpn-relay")
+            Write-Host "[+] Linux musl Relay binary created at dist\server\simplevpn-relay" -ForegroundColor Green
+        }
+    }
+    else {
+        Write-Host "[i] x86_64-unknown-linux-musl target not installed locally." -ForegroundColor Gray
+        Write-Host "    (scripts/deploy-relay.ps1 compiles simplevpn-relay directly on the Ubuntu VPS)" -ForegroundColor Gray
+    }
 }
 finally {
     Pop-Location
 }
 
-# 2. Build WPF Application
-Write-Host "`n[2/4] Publishing WPF Desktop Application (Pr4daVPN.App)..." -ForegroundColor Yellow
-$appCsproj = Join-Path $rootDir "client\src\Pr4daVPN.App\Pr4daVPN.App.csproj"
-$appOut = Join-Path $distDir "app"
-dotnet publish $appCsproj -c $Configuration -r win-x64 --self-contained false -o $appOut --nologo
-if ($LASTEXITCODE -ne 0) { throw "WPF App publish failed!" }
-
-# Ensure wintun.dll is present in app output
-$wintunSrc = Join-Path $rootDir "client\native\wintun\wintun.dll"
-Copy-Item -Force $wintunSrc (Join-Path $appOut "wintun.dll")
-
-# 3. Build Background Service
-Write-Host "`n[3/4] Publishing Windows Background Service (Pr4daVPN.Service)..." -ForegroundColor Yellow
-$serviceCsproj = Join-Path $rootDir "client\src\Pr4daVPN.Service\Pr4daVPN.Service.csproj"
-$serviceOut = Join-Path $distDir "service"
-$serviceRunning = Get-Process "Pr4daVPN.Service" -ErrorAction SilentlyContinue
-if ($serviceRunning) {
-    Write-Host "[!] Pr4daVPN.Service is currently running. Skipping overwrite of locked service binary." -ForegroundColor DarkYellow
-}
-else {
-    dotnet publish $serviceCsproj -c $Configuration -r win-x64 --self-contained false -o $serviceOut --nologo
-    if ($LASTEXITCODE -ne 0) { throw "Service publish failed!" }
-    Copy-Item -Force $wintunSrc (Join-Path $serviceOut "wintun.dll")
-}
-
-# 4. Build Linux Go Relay Server Binary (if Go installed on host)
-Write-Host "`n[4/4] Checking Go toolchain for Relay Server build..." -ForegroundColor Yellow
-$goCmd = Get-Command go -ErrorAction SilentlyContinue
-if ($goCmd) {
-    Write-Host "[+] Cross-compiling Go Relay Server for Linux x86_64..." -ForegroundColor Yellow
-    Push-Location (Join-Path $rootDir "relay")
-    try {
-        $env:GOOS = "linux"
-        $env:GOARCH = "amd64"
-        $serverOut = Join-Path $distDir "server\pr4da-relay"
-        & go build -ldflags="-s -w" -o $serverOut ./cmd/pr4da-relay
-        Write-Host "[+] Linux Relay binary created at: $serverOut" -ForegroundColor Green
-    }
-    finally {
-        $env:GOOS = $null
-        $env:GOARCH = $null
-        Pop-Location
-    }
-}
-else {
-    Write-Host "[i] Go CLI not detected on local Windows environment." -ForegroundColor Gray
-    Write-Host "    (The Go Relay Server is compiled & deployed directly on the Ubuntu VPS via 'scripts/deploy-relay.ps1')" -ForegroundColor Gray
-}
-
 Write-Host "`n==========================================================" -ForegroundColor Green
-Write-Host "  Build Completed Successfully!" -ForegroundColor Green
-Write-Host "  Outputs created in: $distDir" -ForegroundColor Green
-Write-Host "  - Client GUI   : dist\app\Pr4daVPN.App.exe" -ForegroundColor Green
-Write-Host "  - Core Service : dist\service\Pr4daVPN.Service.exe" -ForegroundColor Green
-Write-Host "  - Relay Server : dist\server\pr4da-relay (Linux x86_64)" -ForegroundColor Green
+Write-Host "  simpleVPN Rust Build Completed Successfully!" -ForegroundColor Green
+Write-Host "  - Client GUI   : dist\app\simplevpn-app.exe" -ForegroundColor Green
+Write-Host "  - Core Service : dist\service\simplevpn-service.exe" -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor Green
