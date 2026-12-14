@@ -1,0 +1,50 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/simplevpn-core",
+    "crates/simplevpn-tunnel",
+    "crates/simplevpn-service",
+    "crates/simplevpn-app",
+    "crates/simplevpn-relay",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.88"
+
+[workspace.dependencies]
+anyhow = "1.0"
+arboard = "3.7"
+axum = "0.8"
+chacha20poly1305 = { version = "0.11", features = ["alloc"] }
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.6", features = ["derive"] }
+crossterm = "0.29"
+hkdf = "0.13"
+libc = "0.2"
+rand = "0.10"
+ratatui = { version = "0.30", features = ["crossterm_0_29"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "rustls"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+thiserror = "2.0"
+tokio = { version = "1.54", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+wintun = "0.5"

@@ -1,0 +1,23 @@
+[package]
+name = "simplevpn-service"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "simplevpn-service"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+simplevpn-core = { path = "../simplevpn-core" }
+simplevpn-tunnel = { path = "../simplevpn-tunnel" }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true

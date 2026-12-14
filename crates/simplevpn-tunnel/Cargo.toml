@@ -1,0 +1,17 @@
+[package]
+name = "simplevpn-tunnel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rand.workspace = true
+simplevpn-core = { path = "../simplevpn-core" }
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+wintun.workspace = true

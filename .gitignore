@@ -1,5 +1,5 @@
 # ====================================================================
-# pr4daVPN .gitignore
+# simpleVPN .gitignore
 # ====================================================================
 
 # Operating System Files
@@ -23,58 +23,26 @@ keys.json
 config.local.json
 secrets/
 
-# Visual Studio / Rider / VS Code
+# Editors / IDEs
 .vs/
 .vscode/
 .idea/
-*.user
-*.suo
-*.userosscache
-*.sln.docstates
-*.userprefs
 
-# .NET / C# Build Artifacts
-[Bb]in/
-[Oo]bj/
-[Aa]pp[Dd]ata/
-[Pp]ackages/
-_ReSharper*/
-*.rsuser
-*.DotSettings.user
-*.nupkg
-*.snupkg
-*.suo
-*.user
-*.userosscache
-*.sln.docstates
-*.clover
-*.pidb
-*.booproj
-*.svclog
+# Rust / Cargo Build Artifacts
+/target/
+**/*.rs.bk
+*.pdb
 dist/
 
-# Go Build Artifacts
+# Binaries & Libraries (except signed Wintun driver)
 *.exe
 *.exe~
 *.dll
 *.so
 *.dylib
-*.test
-*.out
-/relay/cmd/pr4da-relay/pr4da-relay
-/relay/cmd/pr4da-relay/pr4da-relay.exe
-/pr4da-relay
-/pr4da-relay.exe
-go.work
-
-# EXCEPTION: Preserve official Wintun native driver
-!client/native/wintun/wintun.dll
+!assets/native/wintun/wintun.dll
 
 # Test and Log Files
 *.log
-*.coverage
-*.coveragexml
-coverage/
-TestResults/
 *.tmp
 *.temp
