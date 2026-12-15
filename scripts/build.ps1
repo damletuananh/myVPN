@@ -13,7 +13,7 @@ $distDir = Join-Path $rootDir "dist"
 $profileDir = if ($DebugBuild) { "debug" } else { "release" }
 
 # Stop running simpleVPN processes to avoid file locks
-$running = Get-Process -Name "simplevpn-app", "simplevpn-service" -ErrorAction SilentlyContinue
+$running = Get-Process -Name "simplevpn-app", "vpn", "simplevpn-service" -ErrorAction SilentlyContinue
 if ($running) {
     Write-Host "[*] Closing active simpleVPN processes..." -ForegroundColor Yellow
     foreach ($proc in $running) {
@@ -52,7 +52,16 @@ try {
     $wintunSrc = Join-Path $rootDir "assets\native\wintun\wintun.dll"
     $icoSrc = Join-Path $rootDir "assets\app.ico"
 
-    Copy-Item -Force (Join-Path $targetBinDir "simplevpn-app.exe") (Join-Path $appOut "simplevpn-app.exe")
+    $appDest = Join-Path $appOut "simplevpn-app.exe"
+    $vpnAliasDest = Join-Path $appOut "vpn.exe"
+    if (Test-Path $vpnAliasDest) { Remove-Item -Force $vpnAliasDest }
+    Copy-Item -Force (Join-Path $targetBinDir "simplevpn-app.exe") $appDest
+    try {
+        New-Item -ItemType HardLink -Path $vpnAliasDest -Value $appDest | Out-Null
+    }
+    catch {
+        Copy-Item -Force $appDest $vpnAliasDest
+    }
     Copy-Item -Force $icoSrc (Join-Path $appOut "app.ico")
 
     $serviceRunning = Get-Process "simplevpn-service" -ErrorAction SilentlyContinue
@@ -94,6 +103,6 @@ finally {
 
 Write-Host "`n==========================================================" -ForegroundColor Green
 Write-Host "  simpleVPN Rust Build Completed Successfully!" -ForegroundColor Green
-Write-Host "  - Client GUI   : dist\app\simplevpn-app.exe" -ForegroundColor Green
+Write-Host "  - Client TUI   : dist\app\simplevpn-app.exe (alias: dist\app\vpn.exe)" -ForegroundColor Green
 Write-Host "  - Core Service : dist\service\simplevpn-service.exe" -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor Green

@@ -11,8 +11,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
 ```
 
 Outputs:
-- `dist\app\simplevpn-app.exe` (Pure-ASCII TUI)
-- `dist\app\simplevpn-service.exe` (Background Tunnel Service)
+- `dist\app\simplevpn-app.exe` and `dist\app\vpn.exe` (Pure-ASCII TUI + `vpn` CLI alias)
+- `dist\app\simplevpn-service.exe` (Headless Background Tunnel Service)
 - `dist\app\wintun.dll` and `dist\app\app.ico`
 - `dist\service\simplevpn-service.exe`
 

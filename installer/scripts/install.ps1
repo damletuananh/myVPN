@@ -32,7 +32,7 @@ foreach ($file in $required) {
 }
 
 Write-Host "[1/5] Stopping any running simpleVPN processes..." -ForegroundColor Yellow
-foreach ($procName in @("simplevpn-app", "simplevpn-service")) {
+foreach ($procName in @("simplevpn-app", "vpn", "simplevpn-service")) {
     Get-Process -Name $procName -ErrorAction SilentlyContinue | ForEach-Object {
         try { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue } catch {}
     }
@@ -50,6 +50,15 @@ foreach ($file in ($required + @("uninstall.ps1", "VERSION"))) {
 $uninstCmd = Join-Path $pkgRoot "Uninstall-SimpleVPN.cmd"
 if (Test-Path $uninstCmd) {
     Copy-Item -Force $uninstCmd (Join-Path $InstallDir "Uninstall-SimpleVPN.cmd")
+}
+$installedApp = Join-Path $InstallDir "simplevpn-app.exe"
+$vpnAlias = Join-Path $InstallDir "vpn.exe"
+if (Test-Path $vpnAlias) { Remove-Item -Force $vpnAlias }
+try {
+    New-Item -ItemType HardLink -Path $vpnAlias -Value $installedApp | Out-Null
+}
+catch {
+    Copy-Item -Force $installedApp $vpnAlias
 }
 
 Write-Host "[3/5] Initializing %ProgramData%\simpleVPN configuration..." -ForegroundColor Yellow
@@ -119,7 +128,7 @@ Set-ItemProperty -Path $regPath -Name "NoRepair" -Value 1 -Type DWord
 
 Write-Host ""
 Write-Host "[+] simpleVPN installed successfully to $InstallDir" -ForegroundColor Green
-Write-Host "    Launch via Desktop shortcut, Start Menu, or run 'simplevpn-app' in Terminal." -ForegroundColor Green
+Write-Host "    Open any Terminal and type 'vpn' (or 'simplevpn-app') to launch." -ForegroundColor Green
 if (-not $Silent) {
     Write-Host ""
     pause

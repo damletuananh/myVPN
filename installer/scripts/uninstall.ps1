@@ -20,7 +20,7 @@ Write-Host "==========================================================" -Foregro
 Write-Host "  simpleVPN Windows Uninstaller" -ForegroundColor Yellow
 Write-Host "==========================================================" -ForegroundColor Yellow
 
-foreach ($procName in @("simplevpn-app", "simplevpn-service")) {
+foreach ($procName in @("simplevpn-app", "vpn", "simplevpn-service")) {
     Get-Process -Name $procName -ErrorAction SilentlyContinue | ForEach-Object {
         try { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue } catch {}
     }

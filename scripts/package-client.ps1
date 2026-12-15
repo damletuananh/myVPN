@@ -74,8 +74,10 @@ $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 [System.IO.File]::WriteAllText((Join-Path $stageDir "VERSION"), "$Version`n", $utf8NoBom)
 $installCmd = "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0install.ps1`"`r`n"
 $uninstallCmd = "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0uninstall.ps1`"`r`n"
+$vpnCmd = "@echo off`r`n`"%~dp0simplevpn-app.exe`" %*`r`n"
 [System.IO.File]::WriteAllText((Join-Path $stageDir "Install-SimpleVPN.cmd"), $installCmd, [System.Text.Encoding]::ASCII)
 [System.IO.File]::WriteAllText((Join-Path $stageDir "Uninstall-SimpleVPN.cmd"), $uninstallCmd, [System.Text.Encoding]::ASCII)
+[System.IO.File]::WriteAllText((Join-Path $stageDir "vpn.cmd"), $vpnCmd, [System.Text.Encoding]::ASCII)
 
 $defaultCfg = ([ordered]@{
     serverEndpoint = $ServerEndpoint
@@ -101,9 +103,9 @@ $readmeTxt = @"
      chay ngam (khong cua so console).
 
 2. CAI DAT CHINH THUC VAO SYSTEM:
-   - Click dup 'Install-SimpleVPN.cmd' de cai vao Program Files, them vao
-     PATH, tao shortcut Desktop / Start Menu va dang ky Add/Remove Programs.
-   - Sau khi cai, co the go 'simplevpn-app' tu bat ky Terminal nao.
+   - Click dup 'Install-SimpleVPN.cmd' de cai vao Program Files, tao lenh 'vpn'
+     trong PATH, tao shortcut Desktop / Start Menu va dang ky Add/Remove Programs.
+   - Sau khi cai, mo bat ky Terminal nao va go 'vpn' la chay ngay.
 
 3. GO CAI DAT:
    - Chay 'Uninstall-SimpleVPN.cmd' hoac go trong Windows Apps & Features.

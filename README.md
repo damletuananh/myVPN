@@ -41,9 +41,9 @@ Release binaries are staged to `dist/app/` (`simplevpn-app.exe`, `simplevpn-serv
 
 ### Running the Client
 
-1. Run `dist\app\simplevpn-service.exe` as Administrator (or run `dist\app\simplevpn-app.exe` as Administrator for direct in-process tunnel mode).
-2. Open `simplevpn-app.exe` in Windows Terminal / PowerShell, press `3` (or click `[3] Config`), and verify your **Server Endpoint** (`138.2.78.202:51820` by default) and **Access Key**.
-3. Press `1` (or click `[1] Status`) and press `Enter`/`Space` or click `[ Enter ] Connect`.
+1. Run `vpn` from any terminal (after adding `dist\app` to `PATH` or installing via `Install-SimpleVPN.cmd`), or run `dist\app\simplevpn-app.exe` directly.
+2. When connecting, Windows prompts UAC once to launch `simplevpn-service.exe` silently in the background (zero console popup).
+3. Press `3` (or click `[3] Config`) to verify your **Server Endpoint** (`138.2.78.202:51820`) and **Access Key**, then press `1` (`[1] Status`) and press `Enter` to connect.
 
 ---
 
